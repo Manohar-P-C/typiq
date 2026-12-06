@@ -6,7 +6,7 @@
 
     <groupId>com.typiq</groupId>
     <artifactId>typiq</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>jar</packaging>
 
     <name>Typiq</name>
@@ -48,7 +48,7 @@
     </dependencies>
 
     <build>
-        <finalName>typiq-0.1.0</finalName>
+        <finalName>typiq-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -74,6 +74,7 @@
                         <manifest>
                             <addClasspath>true</addClasspath>
                             <mainClass>${main.class}</mainClass>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                         </manifest>
                     </archive>
                 </configuration>

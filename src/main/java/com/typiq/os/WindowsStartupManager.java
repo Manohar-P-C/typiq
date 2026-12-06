@@ -86,7 +86,21 @@ public final class WindowsStartupManager {
 
     static Optional<String> resolveLaunchCommand() {
         Optional<String> currentExe = ProcessHandle.current().info().command();
-        if (currentExe.isPresent()) {
+        Path codeSourcePath = null;
+        try {
+            var codeSource = WindowsStartupManager.class.getProtectionDomain().getCodeSource();
+            if (codeSource != null && codeSource.getLocation() != null) {
+                codeSourcePath = Paths.get(codeSource.getLocation().toURI());
+            }
+        } catch (URISyntaxException | SecurityException ignored) {
+            // Fall through when running unpackaged classes.
+        }
+        Path javaHome = Paths.get(System.getProperty("java.home", ""));
+        return resolveLaunchCommand(currentExe, codeSourcePath, javaHome);
+    }
+
+    static Optional<String> resolveLaunchCommand(Optional<String> currentExe, Path codeSourcePath, Path javaHome) {
+        if (currentExe != null && currentExe.isPresent()) {
             Path exePath = Paths.get(currentExe.get());
             String fileName = exePath.getFileName() == null ? "" : exePath.getFileName().toString().toLowerCase(Locale.ROOT);
             if ("typiq.exe".equals(fileName) && Files.isRegularFile(exePath)) {
@@ -94,22 +108,17 @@ public final class WindowsStartupManager {
             }
         }
 
-        try {
-            var codeSource = WindowsStartupManager.class.getProtectionDomain().getCodeSource();
-            if (codeSource != null && codeSource.getLocation() != null) {
-                Path jarPath = Paths.get(codeSource.getLocation().toURI());
-                if (Files.isRegularFile(jarPath) && jarPath.toString().toLowerCase(Locale.ROOT).endsWith(".jar")) {
-                    Path javaw = Paths.get(System.getProperty("java.home"), "bin", "javaw.exe");
-                    if (!Files.isRegularFile(javaw)) {
-                        javaw = Paths.get(System.getProperty("java.home"), "bin", "java.exe");
-                    }
-                    if (Files.isRegularFile(javaw)) {
-                        return Optional.of("\"" + javaw.toAbsolutePath() + "\" -jar \"" + jarPath.toAbsolutePath() + "\"");
-                    }
-                }
+        if (codeSourcePath != null
+                && Files.isRegularFile(codeSourcePath)
+                && codeSourcePath.toString().toLowerCase(Locale.ROOT).endsWith(".jar")
+                && javaHome != null) {
+            Path javaw = javaHome.resolve("bin").resolve("javaw.exe");
+            if (!Files.isRegularFile(javaw)) {
+                javaw = javaHome.resolve("bin").resolve("java.exe");
             }
-        } catch (URISyntaxException | SecurityException ignored) {
-            // Fall through when running unpackaged classes.
+            if (Files.isRegularFile(javaw)) {
+                return Optional.of("\"" + javaw.toAbsolutePath() + "\" -jar \"" + codeSourcePath.toAbsolutePath() + "\"");
+            }
         }
         return Optional.empty();
     }

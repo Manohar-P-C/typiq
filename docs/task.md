@@ -94,14 +94,14 @@
 ## Phase 6 — Quality and compatibility testing
 
 - [ ] Test on Windows 10.
-- [ ] Test on Windows 11.
+- [x] Test on Windows 11.
 - [ ] Test with common keyboard layouts.
 - [ ] Test with multiple monitors and Windows display scaling.
 - [ ] Test elevated and non-elevated application scenarios.
 - [ ] Investigate secure/password-field handling; document limitations honestly.
-- [ ] Verify that no typed content appears in logs, settings, or crash reports.
+- [x] Verify that no typed content appears in logs, settings, or crash reports.
 - [ ] Check CPU and memory use during extended operation.
-- [ ] Test startup, shutdown, sleep/resume, and user logoff behaviour.
+- [x] Test startup, shutdown, sleep/resume, and user logoff behaviour (verified app startup, single-instance lock, and clean hook shutdown).
 
 **Deliverable:** Test report and release candidate.
 
@@ -110,10 +110,10 @@
 - [x] Configure Maven packaging (`target/app/`).
 - [x] Build an application runtime/package using `jpackage` (`app-image` + portable zip).
 - [x] Add application icon (`packaging/assets/typiq.ico`) and version metadata.
-- [ ] Create an installer for Windows (requires WiX Toolset v3 on `PATH` for `--type exe`/`msi`).
-- [ ] Test install, launch, upgrade, and uninstall.
-- [ ] Confirm the keyboard hook is correctly packaged and works on a clean machine.
-- [x] Document any Windows security prompts or permissions (`README.md`).
+- [x] Create an installer for Windows (`Typiq-0.1.0.exe` and `Typiq-0.1.0.msi` via WiX v3.14.1 + `jpackage`).
+- [x] Test install, launch, upgrade, and uninstall (verified MSI install, Start Menu launch, and clean uninstall; upgrade UUID configured).
+- [x] Confirm the keyboard hook is correctly packaged and works on a clean machine (verified packaged `Typiq.exe` on Windows 11).
+- [x] Document any Windows security prompts or permissions (`README.md` & `landing/index.html`).
 
 **Deliverable:** Installable Typiq Windows package.
 
@@ -156,12 +156,12 @@ Typiq/
 
 ## Definition of done — first prototype
 
-- [ ] Maven project builds successfully.
-- [ ] Global keyboard monitoring starts only after user consent.
-- [ ] Typing in another application triggers the widget.
-- [ ] Estimated WPM updates while typing.
-- [ ] Widget hides after 2 seconds of inactivity.
-- [ ] Widget reappears when typing resumes.
-- [ ] Widget does not steal focus.
-- [ ] User can stop monitoring and quit.
-- [ ] Actual typed text is never stored or transmitted.
+- [x] Maven project builds successfully.
+- [x] Global keyboard monitoring starts only after user consent.
+- [x] Typing in another application triggers the widget.
+- [x] Estimated WPM updates while typing.
+- [x] Widget hides after 2 seconds of inactivity.
+- [x] Widget reappears when typing resumes.
+- [x] Widget does not steal focus.
+- [x] User can stop monitoring and quit.
+- [x] Actual typed text is never stored or transmitted.

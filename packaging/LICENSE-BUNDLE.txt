@@ -1,0 +1,14 @@
+Typiq for Windows
+Copyright (c) 2026 Typiq Contributors
+Project: https://github.com/Manohar-P-C/typiq
+
+PRIVACY NOTICE
+Typiq estimates live typing speed using anonymous keyboard activity timestamps
+and coarse keystroke categories only. Typed characters, passwords, documents,
+and clipboard contents are never logged, stored, or transmitted. Global keyboard
+monitoring remains disabled until you explicitly grant consent on first launch.
+
+THIRD-PARTY SOFTWARE NOTICE
+Typiq bundles JNativeHook 2.2.2 (com.github.kwhat:jnativehook) as an unmodified
+dynamically linked JAR under the GNU Lesser General Public License v3.0
+(LGPL-3.0). See THIRD-PARTY-NOTICES.md in the installation folder for details.

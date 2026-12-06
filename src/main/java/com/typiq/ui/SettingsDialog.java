@@ -1,5 +1,6 @@
 package com.typiq.ui;
 
+import com.typiq.Main;
 import com.typiq.config.AppSettings;
 
 import javax.swing.BorderFactory;
@@ -120,8 +121,9 @@ public final class SettingsDialog extends JDialog {
 
         JLabel privacyNote = new JLabel(
                 "<html><body style='width:390px;color:#475569;'>"
-                        + "Privacy: Typiq processes event timing only. No typed characters, words, or clipboard data "
-                        + "are stored or transmitted. Standard Windows security blocks tracking inside Administrator windows."
+                        + "<b>Typiq v" + escapeHtml(Main.appVersion()) + "</b> &bull; "
+                        + "Processes event timing only. No typed characters, words, or clipboard data "
+                        + "are stored or transmitted. Windows security blocks tracking inside Administrator windows."
                         + "</body></html>"
         );
         privacyNote.setFont(new Font("Segoe UI", Font.PLAIN, 11));

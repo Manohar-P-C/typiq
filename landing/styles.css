@@ -172,6 +172,12 @@ h1 {
     gap: 12px;
 }
 
+.alt-downloads {
+    margin: 12px 0 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
 .meta-note {
     margin-top: 12px;
     font-size: 0.86rem;

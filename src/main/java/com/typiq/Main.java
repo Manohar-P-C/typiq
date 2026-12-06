@@ -88,8 +88,15 @@ public final class Main {
         SwingUtilities.invokeLater(app::startUi);
     }
 
+    public static String appVersion() {
+        Package pkg = Main.class.getPackage();
+        String version = pkg == null ? null : pkg.getImplementationVersion();
+        return (version == null || version.isBlank()) ? "0.1.0" : version;
+    }
+
     private void startUi() {
-        if (!settings.consentDecided()) {
+        boolean firstConsentPrompt = !settings.consentDecided();
+        if (firstConsentPrompt) {
             boolean granted = ConsentDialog.promptForMonitoringConsent();
             settings = settings.withConsent(true, granted);
             saveSettingsSafely();
@@ -122,6 +129,12 @@ public final class Main {
             trayController.showInfoMessage(
                     "Typiq",
                     "Monitoring is disabled. Right-click the tray icon to enable it anytime.",
+                    TrayIcon.MessageType.INFO
+            );
+        } else if (firstConsentPrompt && keyboardMonitor.isActive()) {
+            trayController.showInfoMessage(
+                    "Typiq is active",
+                    "Start typing in any app to see your live WPM.",
                     TrayIcon.MessageType.INFO
             );
         }

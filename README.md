@@ -49,11 +49,19 @@ Run with privacy-safe pipeline diagnostic logging (`--debug` logs integer key co
 java -jar target\app\typiq-0.1.0.jar --debug
 ```
 
-Build the standalone Windows application image (and installer if WiX v3 is installed):
+Build the Windows installers (`.exe` and `.msi`), portable ZIP, and SHA-256 checksums (`-BootstrapWix` automatically fetches portable WiX Toolset v3.14.1 into `tools\wix3\` if not already installed):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\packaging\build-package.ps1
+powershell -ExecutionPolicy Bypass -File .\packaging\build-package.ps1 -PackageType all -BootstrapWix
 ```
+
+Outputs under `target\dist\`:
+- `Typiq-0.1.0.exe` (per-user setup wizard, Start Menu & Desktop shortcuts, no Admin UAC prompt)
+- `Typiq-0.1.0.msi` (Windows Installer package for interactive or silent `msiexec /i` deployment)
+- `Typiq-0.1.0-windows-portable.zip` (portable self-contained app-image bundle)
+- `SHA256SUMS.txt`
+
+> **Windows SmartScreen note:** Unsigned releases may trigger a SmartScreen prompt on first download (`More info` → `Run anyway`). Verify file integrity against `SHA256SUMS.txt` published alongside each release.
 
 ## Windows 11 Verification Checklist
 
@@ -70,6 +78,10 @@ powershell -ExecutionPolicy Bypass -File .\packaging\build-package.ps1
 
 ```text
 Typiq/
+├── .github/workflows/
+│   ├── ci.yml
+│   ├── release.yml
+│   └── pages.yml
 ├── pom.xml
 ├── mvnw.cmd / mvnw
 ├── docs/
@@ -81,6 +93,7 @@ Typiq/
 │   ├── styles.css
 │   └── app.js
 ├── packaging/
+│   ├── LICENSE-BUNDLE.txt
 │   ├── assets/
 │   │   └── typiq.ico
 │   └── build-package.ps1
