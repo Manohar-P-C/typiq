@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typiq — Your typing. Your rhythm.</title>
+    <meta name="description" content="Typiq is a lightweight, privacy-preserving Windows 10 and Windows 11 desktop utility that displays your live typing speed in a non-focus-stealing floating widget.">
+    <link rel="icon" type="image/png" href="assets/typiq-icon-256.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#top" class="brand">
+                <img src="assets/typiq-icon-256.png" alt="Typiq icon" class="brand-icon">
+                <span>Typiq</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary navigation">
+                <a href="#how-it-works">How it works</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#install">Install</a>
+                <a href="#support">Support</a>
+            </nav>
+            <a href="#download" class="btn btn-sm">Download v0.1.0</a>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <div class="badge-row">
+                        <span class="pill">Windows 10 &amp; Windows 11 (64-bit)</span>
+                        <span class="pill pill-muted">Version 0.1.0</span>
+                    </div>
+                    <p class="tagline">Your typing. Your rhythm.</p>
+                    <h1>Quiet, live typing speed while you actually work.</h1>
+                    <p class="lead">
+                        Typiq is a lightweight Windows desktop utility that estimates your live WPM across
+                        editors, browsers, and documents. It floats unobtrusively without stealing focus and hides
+                        automatically two seconds after you pause.
+                    </p>
+                    <div id="download" class="cta-group">
+                        <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/Typiq-0.1.0-windows-portable.zip"
+                           class="btn btn-primary">
+                            Download for Windows (Portable Zip)
+                        </a>
+                        <a href="#install" class="btn btn-secondary">Installation guide</a>
+                    </div>
+                    <p class="meta-note">
+                        Desktop app only — includes bundled Java runtime. Requires explicit consent on first launch.
+                    </p>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="preview-card">
+                        <div class="preview-toolbar">
+                            <span class="preview-label">Real Desktop Widget Preview</span>
+                            <div class="theme-switch" role="group" aria-label="Widget preview theme">
+                                <button type="button" class="switch-btn active" data-theme="dark">Dark Glass</button>
+                                <button type="button" class="switch-btn" data-theme="light">Light Glass</button>
+                            </div>
+                        </div>
+                        <div class="preview-stage">
+                            <img id="widget-preview-img"
+                                 src="assets/widget-dark.png"
+                                 alt="Typiq floating desktop widget showing 72 WPM in dark glass theme">
+                        </div>
+                        <p class="preview-caption">
+                            Always-on-top, non-focus-stealing Swing widget. Automatically hides after 2 seconds of idle time.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="section">
+            <div class="container">
+                <h2>Built to stay out of your way</h2>
+                <div class="feature-grid">
+                    <article class="card">
+                        <h3>Never steals focus</h3>
+                        <p>
+                            Uses a non-focusable always-on-top utility window so your cursor stays right where you
+                            are typing in VS Code, Word, Notepad, or your browser.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <h3>Appears only while typing</h3>
+                        <p>
+                            Starts hidden, surfaces smoothly when eligible typing begins, updates every 250 ms over a
+                            10-second rolling window, and vanishes after 2 seconds of inactivity.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <h3>Full tray &amp; layout control</h3>
+                        <p>
+                            Drag the widget to any corner across multiple monitors and DPI scales. Pause, resume,
+                            change idle timeout, switch themes, or quit anytime from the system tray.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="privacy" class="section section-alt">
+            <div class="container">
+                <h2>Privacy-first by architecture</h2>
+                <p class="section-intro">
+                    Typiq estimates speed using timing and coarse key categories only. Because it never reads what
+                    you write, it deliberately avoids claiming live spelling accuracy.
+                </p>
+                <div class="privacy-grid">
+                    <div class="privacy-item">
+                        <strong>Explicit opt-in</strong>
+                        <span>Global keyboard monitoring never starts until you click Enable Monitoring on first launch.</span>
+                    </div>
+                    <div class="privacy-item">
+                        <strong>Zero text stored</strong>
+                        <span>Characters, words, clipboard contents, and target window titles are never logged or saved.</span>
+                    </div>
+                    <div class="privacy-item">
+                        <strong>100% local</strong>
+                        <span>No cloud accounts, no analytics, and no network telemetry. Settings stay in AppData.</span>
+                    </div>
+                    <div class="privacy-item">
+                        <strong>Honest OS boundaries</strong>
+                        <span>Windows UIPI security prevents standard apps from monitoring elevated Administrator windows.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="install" class="section">
+            <div class="container">
+                <h2>Installation &amp; System Requirements</h2>
+                <div class="install-grid">
+                    <div class="card">
+                        <h3>Supported Platforms</h3>
+                        <ul class="clean-list">
+                            <li>Windows 10 (64-bit)</li>
+                            <li>Windows 11 (64-bit)</li>
+                            <li>Release version: <strong>0.1.0</strong> (bundled runtime, no separate Java install needed)</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Quick Start</h3>
+                        <ol class="clean-list">
+                            <li>Download and extract <code>Typiq-0.1.0-windows-portable.zip</code>.</li>
+                            <li>Run <code>Typiq.exe</code> inside the extracted <code>Typiq</code> folder.</li>
+                            <li>Review the first-launch privacy disclosure and click <strong>Enable Monitoring</strong>.</li>
+                            <li>Type in any standard Windows application to see your live WPM widget.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="support" class="section section-alt">
+            <div class="container support-box">
+                <div>
+                    <h2>Support &amp; Licensing</h2>
+                    <p>
+                        Questions, bug reports, or Windows compatibility notes? Review the included
+                        <code>README.md</code> and <code>THIRD-PARTY-NOTICES.md</code> for keyboard layout details and
+                        JNativeHook (LGPL-3.0) licensing information, or open an issue on
+                        <a href="https://github.com/Manohar-P-C/typiq" class="inline-link">GitHub</a>.
+                    </p>
+                </div>
+                <a href="#top" class="btn btn-secondary">Back to top</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Typiq v0.1.0 &bull; Your typing. Your rhythm.</span>
+            <span>Windows 10 &amp; 11 &bull; Privacy-preserving desktop utility</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
