@@ -1,7 +1,7 @@
 param(
     [ValidateSet("auto", "app-image", "exe", "msi", "all")]
     [string]$PackageType = "auto",
-    [string]$AppVersion = "0.1.0",
+    [string]$AppVersion = "0.2.0",
     [switch]$BootstrapWix
 )
 

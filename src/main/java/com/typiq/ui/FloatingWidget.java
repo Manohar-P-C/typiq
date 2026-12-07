@@ -46,8 +46,8 @@ import java.util.function.Consumer;
  * Must only be constructed and mutated on the Swing Event Dispatch Thread (EDT).
  */
 public final class FloatingWidget extends JWindow {
-    private static final int WIDGET_WIDTH = 236;
-    private static final int WIDGET_HEIGHT = 96;
+    private static final int WIDGET_WIDTH = 248;
+    private static final int WIDGET_HEIGHT = 102;
     private static final int CORNER_ARC = 22;
     private static final int SCREEN_MARGIN = 20;
 
@@ -64,6 +64,7 @@ public final class FloatingWidget extends JWindow {
     private final JLabel statusLabel;
     private final JLabel wpmValueLabel;
     private final JLabel wpmUnitLabel;
+    private final JLabel avgWpmLabel;
     private final JLabel sessionMetaLabel;
     private final JLabel brandLabel;
     private final GlyphButton pauseResumeButton;
@@ -160,12 +161,18 @@ public final class FloatingWidget extends JWindow {
         brandLabel.setFont(new Font("Segoe UI", Font.BOLD, 10));
         brandLabel.setAlignmentX(RIGHT_ALIGNMENT);
 
-        sessionMetaLabel = new JLabel("0 keys");
+        avgWpmLabel = new JLabel("Avg -- WPM");
+        avgWpmLabel.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        avgWpmLabel.setAlignmentX(RIGHT_ALIGNMENT);
+
+        sessionMetaLabel = new JLabel("0 keys \u2022 0:00");
         sessionMetaLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         sessionMetaLabel.setAlignmentX(RIGHT_ALIGNMENT);
 
         metaColumn.add(brandLabel);
-        metaColumn.add(Box.createVerticalStrut(2));
+        metaColumn.add(Box.createVerticalStrut(1));
+        metaColumn.add(avgWpmLabel);
+        metaColumn.add(Box.createVerticalStrut(1));
         metaColumn.add(sessionMetaLabel);
 
         metricRow.add(wpmGroup, BorderLayout.WEST);
@@ -226,6 +233,9 @@ public final class FloatingWidget extends JWindow {
         }
 
         wpmValueLabel.setText(Integer.toString(snapshot.displayWpm()));
+        avgWpmLabel.setText(snapshot.hasLifetimeAvgWpm()
+                ? "Avg " + snapshot.lifetimeAvgWpm() + " WPM"
+                : "Avg -- WPM");
         sessionMetaLabel.setText(formatSessionMeta(snapshot.sessionKeystrokes(), snapshot.sessionDurationMs()));
 
         switch (currentState) {
@@ -286,6 +296,7 @@ public final class FloatingWidget extends JWindow {
         applyStatusForeground();
         wpmValueLabel.setForeground(palette.primaryText());
         wpmUnitLabel.setForeground(palette.secondaryText());
+        avgWpmLabel.setForeground(palette.accent());
         sessionMetaLabel.setForeground(palette.secondaryText());
         brandLabel.setForeground(palette.mutedText());
         pauseResumeButton.repaint();
@@ -422,14 +433,44 @@ public final class FloatingWidget extends JWindow {
             g.setPaint(new GradientPaint(0, 0, palette.surfaceTop(), 0, h, palette.surfaceBottom()));
             g.fill(outer);
 
-            // Subtle inner glass highlight.
-            RoundRectangle2D.Float inner = new RoundRectangle2D.Float(
-                    1.5f, 1.5f, w - 3f, h - 3f, Math.max(4, CORNER_ARC - 2), Math.max(4, CORNER_ARC - 2));
-            g.setColor(palette.innerHighlight());
-            g.setStroke(new BasicStroke(1.0f));
-            g.draw(inner);
+            if (palette.liquidGlass()) {
+                java.awt.Shape oldClip = g.getClip();
+                g.clip(outer);
+
+                // Upper-left diagonal glossy specular sheen.
+                g.setPaint(new GradientPaint(
+                        0, 0, new Color(255, 255, 255, 82),
+                        w * 0.65f, h * 0.72f, new Color(165, 235, 255, 6)
+                ));
+                g.fillRect(0, 0, w, h);
+
+                // Subtle bottom-right aqua caustic refraction glow.
+                g.setPaint(new GradientPaint(
+                        w * 0.45f, h * 0.35f, new Color(45, 212, 191, 0),
+                        w, h, new Color(56, 189, 248, 42)
+                ));
+                g.fillRect(0, 0, w, h);
+                g.setClip(oldClip);
+
+                RoundRectangle2D.Float inner = new RoundRectangle2D.Float(
+                        1.6f, 1.6f, w - 3.2f, h - 3.2f, Math.max(4, CORNER_ARC - 2), Math.max(4, CORNER_ARC - 2));
+                g.setPaint(new GradientPaint(
+                        0, 1.6f, new Color(255, 255, 255, 190),
+                        0, h * 0.55f, new Color(186, 230, 253, 24)
+                ));
+                g.setStroke(new BasicStroke(1.35f));
+                g.draw(inner);
+            } else {
+                // Subtle inner glass highlight.
+                RoundRectangle2D.Float inner = new RoundRectangle2D.Float(
+                        1.5f, 1.5f, w - 3f, h - 3f, Math.max(4, CORNER_ARC - 2), Math.max(4, CORNER_ARC - 2));
+                g.setColor(palette.innerHighlight());
+                g.setStroke(new BasicStroke(1.0f));
+                g.draw(inner);
+            }
 
             g.setColor(palette.outerBorder());
+            g.setStroke(new BasicStroke(1.1f));
             g.draw(outer);
             g.dispose();
         }

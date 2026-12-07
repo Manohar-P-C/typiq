@@ -22,7 +22,8 @@ public record AppSettings(
     public enum ThemeMode {
         SYSTEM("System"),
         DARK("Dark"),
-        LIGHT("Light");
+        LIGHT("Light"),
+        LIQUID_GLASS("Liquid Glass");
 
         private final String displayName;
 
@@ -31,6 +32,11 @@ public record AppSettings(
         }
 
         public String displayName() {
+            return displayName;
+        }
+
+        @Override
+        public String toString() {
             return displayName;
         }
     }
@@ -48,6 +54,11 @@ public record AppSettings(
         }
 
         public String displayName() {
+            return displayName;
+        }
+
+        @Override
+        public String toString() {
             return displayName;
         }
     }

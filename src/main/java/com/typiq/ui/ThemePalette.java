@@ -10,11 +10,12 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Defines high-contrast glassmorphism color tokens for Light and Dark themes,
+ * Defines high-contrast glassmorphism and Liquid Glass color tokens,
  * plus Windows system theme detection.
  */
 public record ThemePalette(
         boolean dark,
+        boolean liquidGlass,
         Color surfaceTop,
         Color surfaceBottom,
         Color outerBorder,
@@ -31,6 +32,7 @@ public record ThemePalette(
 ) {
     private static final ThemePalette DARK = new ThemePalette(
             true,
+            false,
             new Color(26, 30, 38, 224),
             new Color(17, 20, 27, 234),
             new Color(255, 255, 255, 48),
@@ -48,6 +50,7 @@ public record ThemePalette(
 
     private static final ThemePalette LIGHT = new ThemePalette(
             false,
+            false,
             new Color(252, 253, 255, 232),
             new Color(238, 242, 249, 238),
             new Color(15, 23, 42, 36),
@@ -63,12 +66,33 @@ public record ThemePalette(
             new Color(15, 23, 42, 14)
     );
 
+    private static final ThemePalette LIQUID_GLASS = new ThemePalette(
+            true,
+            true,
+            new Color(22, 34, 52, 174),
+            new Color(14, 24, 38, 162),
+            new Color(196, 236, 255, 148),
+            new Color(255, 255, 255, 128),
+            new Color(255, 255, 255),
+            new Color(218, 236, 252),
+            new Color(178, 210, 236),
+            new Color(94, 234, 212),
+            new Color(94, 234, 212, 42),
+            new Color(253, 224, 71),
+            new Color(253, 224, 71, 42),
+            new Color(255, 255, 255, 48),
+            new Color(255, 255, 255, 28)
+    );
+
     public static ThemePalette resolve(AppSettings.ThemeMode mode) {
         if (mode == AppSettings.ThemeMode.LIGHT) {
             return LIGHT;
         }
         if (mode == AppSettings.ThemeMode.DARK) {
             return DARK;
+        }
+        if (mode == AppSettings.ThemeMode.LIQUID_GLASS) {
+            return LIQUID_GLASS;
         }
         return isWindowsLightTheme() ? LIGHT : DARK;
     }

@@ -5,11 +5,15 @@
     const assets = {
         dark: {
             src: "assets/widget-dark.png",
-            alt: "Typiq floating desktop widget showing 72 WPM in dark glass theme"
+            alt: "Typiq floating desktop widget showing 72 WPM and lifetime average WPM in dark theme"
         },
         light: {
             src: "assets/widget-light.png",
-            alt: "Typiq floating desktop widget showing 72 WPM in light glass theme"
+            alt: "Typiq floating desktop widget showing 72 WPM and lifetime average WPM in light theme"
+        },
+        liquid: {
+            src: "assets/widget-liquid-glass.png",
+            alt: "Typiq floating desktop widget showing 72 WPM and lifetime average WPM in Liquid Glass theme"
         }
     };
 

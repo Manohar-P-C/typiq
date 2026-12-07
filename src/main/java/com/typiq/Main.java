@@ -1,7 +1,9 @@
 package com.typiq;
 
 import com.typiq.config.AppSettings;
+import com.typiq.config.LifetimeStats;
 import com.typiq.config.SettingsStore;
+import com.typiq.config.StatsStore;
 import com.typiq.diag.DiagnosticLogger;
 import com.typiq.engine.IdleManager;
 import com.typiq.engine.TypingTrackerService;
@@ -24,6 +26,9 @@ import java.nio.channels.FileLock;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -32,11 +37,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class Main {
     private static final int UI_REFRESH_INTERVAL_MS = 250;
+    private static final long STATS_AUTOSAVE_INTERVAL_NANOS = 30_000_000_000L;
 
     private final SettingsStore settingsStore;
+    private final StatsStore statsStore;
     private final TypingTrackerService trackerService;
     private final KeyboardMonitor keyboardMonitor;
     private final WindowsStartupManager startupManager;
+    private final ExecutorService statsWriterExecutor;
 
     private AppSettings settings;
     private FloatingWidget widget;
@@ -44,15 +52,35 @@ public final class Main {
     private SettingsDialog settingsDialog;
     private Timer uiRefreshTimer;
     private InstanceLock instanceLock;
+    private IdleManager.State lastTickState;
+    private long lastSavedLifetimeKeys;
+    private long lastStatsSaveNanos;
     private final AtomicBoolean shuttingDown = new AtomicBoolean(false);
 
-    private Main(SettingsStore settingsStore, AppSettings initialSettings) {
+    private Main(
+            SettingsStore settingsStore,
+            StatsStore statsStore,
+            AppSettings initialSettings,
+            LifetimeStats initialLifetimeStats
+    ) {
         this.settingsStore = settingsStore;
+        this.statsStore = statsStore;
         this.settings = initialSettings;
-        this.trackerService = new TypingTrackerService();
+        this.trackerService = new TypingTrackerService(
+                new com.typiq.engine.SpeedCalculator(),
+                new IdleManager(),
+                initialLifetimeStats
+        );
         this.trackerService.setIdleTimeoutMs(initialSettings.idleTimeoutMs());
         this.keyboardMonitor = new KeyboardMonitor(trackerService::recordActivity);
         this.startupManager = new WindowsStartupManager();
+        this.lastSavedLifetimeKeys = initialLifetimeStats.totalPrintableKeystrokes();
+        this.lastStatsSaveNanos = System.nanoTime();
+        this.statsWriterExecutor = Executors.newSingleThreadExecutor(runnable -> {
+            Thread t = new Thread(runnable, "typiq-stats-writer");
+            t.setDaemon(true);
+            return t;
+        });
     }
 
     public static void main(String[] args) {
@@ -76,12 +104,15 @@ public final class Main {
         }
 
         SettingsStore store = new SettingsStore();
+        StatsStore statsStore = new StatsStore();
         AppSettings loaded = store.load();
-        Main app = new Main(store, loaded);
+        LifetimeStats loadedStats = statsStore.load();
+        Main app = new Main(store, statsStore, loaded, loadedStats);
         app.instanceLock = instanceLock;
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             app.stopHookSafely();
+            app.saveStatsSync();
             instanceLock.close();
         }, "typiq-shutdown"));
 
@@ -91,7 +122,7 @@ public final class Main {
     public static String appVersion() {
         Package pkg = Main.class.getPackage();
         String version = pkg == null ? null : pkg.getImplementationVersion();
-        return (version == null || version.isBlank()) ? "0.1.0" : version;
+        return (version == null || version.isBlank()) ? "0.2.0" : version;
     }
 
     private void startUi() {
@@ -141,9 +172,18 @@ public final class Main {
     }
 
     private void refreshUiTick() {
-        TypingTrackerService.TrackerSnapshot snapshot = trackerService.sampleSnapshot(System.nanoTime());
+        long nowNanos = System.nanoTime();
+        TypingTrackerService.TrackerSnapshot snapshot = trackerService.sampleSnapshot(nowNanos);
         widget.updateSnapshot(snapshot);
         trayController.updateState(snapshot.state(), widget.isVisible(), snapshot.hookErrorMessage());
+
+        boolean becameIdle = lastTickState == IdleManager.State.ACTIVE && snapshot.state() != IdleManager.State.ACTIVE;
+        boolean dirtyKeys = snapshot.lifetimeKeystrokes() != lastSavedLifetimeKeys;
+        boolean periodicFlushDue = dirtyKeys && (nowNanos - lastStatsSaveNanos) >= STATS_AUTOSAVE_INTERVAL_NANOS;
+        if ((becameIdle && dirtyKeys) || periodicFlushDue) {
+            scheduleStatsSave(trackerService.snapshotLifetimeStats(), nowNanos);
+        }
+        lastTickState = snapshot.state();
     }
 
     private void refreshTrayNow() {
@@ -171,8 +211,11 @@ public final class Main {
         }
         saveSettingsSafely();
         applyMonitoringPreference(settings.monitoringEnabled(), true);
+        if (!settings.monitoringEnabled()) {
+            scheduleStatsSave(trackerService.snapshotLifetimeStats(), System.nanoTime());
+        }
         if (settingsDialog != null) {
-            settingsDialog.refreshFromSettings(settings, keyboardMonitor.getLastError());
+            settingsDialog.refreshFromSettings(settings, keyboardMonitor.getLastError(), trackerService.snapshotLifetimeStats());
         }
         refreshUiTick();
     }
@@ -207,10 +250,12 @@ public final class Main {
     }
 
     private void openSettings() {
+        LifetimeStats lifetime = trackerService.snapshotLifetimeStats();
         if (settingsDialog == null) {
             settingsDialog = new SettingsDialog(
                     settings,
                     keyboardMonitor.getLastError(),
+                    lifetime,
                     this::applyUpdatedSettings,
                     () -> {
                         widget.snapToCorner(settings.corner());
@@ -221,10 +266,19 @@ public final class Main {
                         trackerService.resetSession();
                         refreshUiTick();
                     },
+                    () -> {
+                        trackerService.resetLifetimeStats();
+                        LifetimeStats cleared = trackerService.snapshotLifetimeStats();
+                        scheduleStatsSave(cleared, System.nanoTime());
+                        if (settingsDialog != null) {
+                            settingsDialog.refreshFromSettings(settings, keyboardMonitor.getLastError(), cleared);
+                        }
+                        refreshUiTick();
+                    },
                     this::quit
             );
         } else {
-            settingsDialog.refreshFromSettings(settings, keyboardMonitor.getLastError());
+            settingsDialog.refreshFromSettings(settings, keyboardMonitor.getLastError(), lifetime);
         }
         settingsDialog.setVisible(true);
         settingsDialog.toFront();
@@ -259,7 +313,7 @@ public final class Main {
         }
         saveSettingsSafely();
         if (settingsDialog != null) {
-            settingsDialog.refreshFromSettings(settings, keyboardMonitor.getLastError());
+            settingsDialog.refreshFromSettings(settings, keyboardMonitor.getLastError(), trackerService.snapshotLifetimeStats());
         }
         refreshUiTick();
     }
@@ -280,6 +334,13 @@ public final class Main {
             uiRefreshTimer.stop();
         }
         stopHookSafely();
+        saveStatsSync();
+        statsWriterExecutor.shutdown();
+        try {
+            statsWriterExecutor.awaitTermination(1, TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
         if (settingsDialog != null) {
             settingsDialog.dispose();
         }
@@ -297,6 +358,26 @@ public final class Main {
 
     private void stopHookSafely() {
         keyboardMonitor.stop();
+    }
+
+    private void scheduleStatsSave(LifetimeStats snapshot, long nowNanos) {
+        lastSavedLifetimeKeys = snapshot.totalPrintableKeystrokes();
+        lastStatsSaveNanos = nowNanos;
+        if (!statsWriterExecutor.isShutdown()) {
+            statsWriterExecutor.execute(() -> writeStatsSafely(snapshot));
+        }
+    }
+
+    private void saveStatsSync() {
+        writeStatsSafely(trackerService.snapshotLifetimeStats());
+    }
+
+    private void writeStatsSafely(LifetimeStats snapshot) {
+        try {
+            statsStore.save(snapshot);
+        } catch (IOException ignored) {
+            // Avoid interrupting typing flow if disk write fails transiently.
+        }
     }
 
     private void saveSettingsSafely() {

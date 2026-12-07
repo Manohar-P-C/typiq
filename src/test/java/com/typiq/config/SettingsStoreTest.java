@@ -27,7 +27,7 @@ class SettingsStoreTest {
                 true,
                 true,
                 3500,
-                AppSettings.ThemeMode.DARK,
+                AppSettings.ThemeMode.LIQUID_GLASS,
                 AppSettings.WidgetCorner.TOP_LEFT,
                 true,
                 140,

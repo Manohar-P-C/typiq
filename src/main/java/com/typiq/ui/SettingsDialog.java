@@ -2,6 +2,7 @@ package com.typiq.ui;
 
 import com.typiq.Main;
 import com.typiq.config.AppSettings;
+import com.typiq.config.LifetimeStats;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -39,15 +40,18 @@ public final class SettingsDialog extends JDialog {
     private final JCheckBox rememberPositionCheckbox;
     private final JCheckBox launchAtStartupCheckbox;
     private final JLabel statusBanner;
+    private final JLabel lifetimeStatsLabel;
 
     private AppSettings currentSettings;
 
     public SettingsDialog(
             AppSettings initialSettings,
             String hookErrorMessage,
+            LifetimeStats initialLifetimeStats,
             Consumer<AppSettings> onApplySettings,
             Runnable onSnapToCorner,
             Runnable onResetSession,
+            Runnable onResetLifetimeStats,
             Runnable onQuitApp
     ) {
         super((Frame) null, "Typiq Settings", false);
@@ -119,6 +123,13 @@ public final class SettingsDialog extends JDialog {
         gbc.gridy = 5;
         form.add(launchAtStartupCheckbox, gbc);
 
+        lifetimeStatsLabel = new JLabel();
+        lifetimeStatsLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lifetimeStatsLabel.setForeground(new Color(15, 23, 42));
+        gbc.gridy = 6;
+        gbc.insets = new Insets(10, 4, 2, 4);
+        form.add(lifetimeStatsLabel, gbc);
+
         JLabel privacyNote = new JLabel(
                 "<html><body style='width:390px;color:#475569;'>"
                         + "<b>Typiq v" + escapeHtml(Main.appVersion()) + "</b> &bull; "
@@ -127,8 +138,8 @@ public final class SettingsDialog extends JDialog {
                         + "</body></html>"
         );
         privacyNote.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        gbc.gridy = 6;
-        gbc.insets = new Insets(10, 4, 2, 4);
+        gbc.gridy = 7;
+        gbc.insets = new Insets(6, 4, 2, 4);
         form.add(privacyNote, gbc);
 
         // Action bar
@@ -148,11 +159,26 @@ public final class SettingsDialog extends JDialog {
         JButton resetSessionBtn = new JButton("Reset Session");
         resetSessionBtn.addActionListener(e -> onResetSession.run());
 
+        JButton resetLifetimeBtn = new JButton("Reset All-Time Avg");
+        resetLifetimeBtn.addActionListener(e -> {
+            int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    "Reset your all-time average WPM and cumulative keystroke count back to zero?",
+                    "Reset All-Time Average",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (choice == JOptionPane.YES_OPTION && onResetLifetimeStats != null) {
+                onResetLifetimeStats.run();
+            }
+        });
+
         JButton quitBtn = new JButton("Quit Typiq");
         quitBtn.addActionListener(e -> onQuitApp.run());
 
         utilityRow.add(snapBtn);
         utilityRow.add(resetSessionBtn);
+        utilityRow.add(resetLifetimeBtn);
         utilityRow.add(quitBtn);
 
         JPanel primaryRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -181,13 +207,17 @@ public final class SettingsDialog extends JDialog {
         root.add(bottomBar, BorderLayout.SOUTH);
 
         setContentPane(root);
-        refreshFromSettings(initialSettings, hookErrorMessage);
-        setMinimumSize(new Dimension(460, 400));
+        refreshFromSettings(initialSettings, hookErrorMessage, initialLifetimeStats);
+        setMinimumSize(new Dimension(500, 430));
         pack();
         setLocationRelativeTo(null);
     }
 
     public void refreshFromSettings(AppSettings settings, String hookErrorMessage) {
+        refreshFromSettings(settings, hookErrorMessage, null);
+    }
+
+    public void refreshFromSettings(AppSettings settings, String hookErrorMessage, LifetimeStats lifetimeStats) {
         this.currentSettings = settings;
         monitoringCheckbox.setSelected(settings.monitoringEnabled());
         idleTimeoutSecondsSpinner.setValue(settings.idleTimeoutMs() / 1000.0);
@@ -195,6 +225,9 @@ public final class SettingsDialog extends JDialog {
         cornerCombo.setSelectedItem(settings.corner());
         rememberPositionCheckbox.setSelected(settings.rememberPosition());
         launchAtStartupCheckbox.setSelected(settings.launchAtStartup());
+        if (lifetimeStats != null) {
+            lifetimeStatsLabel.setText(formatLifetimeSummary(lifetimeStats));
+        }
 
         if (hookErrorMessage != null && !hookErrorMessage.isBlank()) {
             statusBanner.setText("<html><body style='width:390px;'><b>Monitoring unavailable:</b> "
@@ -256,6 +289,19 @@ public final class SettingsDialog extends JDialog {
                 y,
                 launchStartup
         );
+    }
+
+    private static String formatLifetimeSummary(LifetimeStats stats) {
+        String avgText = stats.hasAverageWpm() ? (stats.averageWpm() + " WPM") : "-- WPM";
+        long totalSec = stats.totalActiveTypingMs() / 1000L;
+        long hours = totalSec / 3600L;
+        long mins = (totalSec % 3600L) / 60L;
+        long secs = totalSec % 60L;
+        String duration = hours > 0
+                ? String.format("%dh %02dm %02ds", hours, mins, secs)
+                : String.format("%dm %02ds", mins, secs);
+        return String.format("All-time average: %s  (%d keys \u2022 %s active)",
+                avgText, stats.totalPrintableKeystrokes(), duration);
     }
 
     private static String escapeHtml(String raw) {

@@ -6,11 +6,12 @@ Typiq is a lightweight, privacy-preserving Windows 10 and Windows 11 desktop uti
 
 - **Explicit consent first:** Global keyboard monitoring never begins until you enable it on the first-launch consent screen.
 - **No typed text captured:** Typed characters, passwords, key history, and clipboard contents are never logged, persisted, or transmitted. Only transient timing timestamps and coarse keystroke categories (`PRINTABLE_CHAR` vs `EDITING_NON_PRINTABLE`) are processed in memory.
+- **Aggregate-only all-time stats:** Persistent all-time average WPM (`%APPDATA%\Typiq\stats.properties`) stores only cumulative printable key count, cumulative active typing milliseconds, and install timestamp — never typed content or per-keystroke history.
 - **No accuracy claim:** Because Typiq never reads the text you type, live spelling/character accuracy is intentionally omitted.
 
 ## Keyboard & Platform Behavior
 
-- **Rolling WPM window:** Uses the standard 5-keystrokes-per-word approximation over a 10-second rolling window with display smoothing and a 2-second warm-up floor.
+- **Rolling WPM & all-time average:** Uses the standard 5-keystrokes-per-word approximation over a 10-second rolling window with display smoothing and a 2-second warm-up floor, alongside a cumulative active-typing all-time average WPM (excluding idle pauses) and themes including **System**, **Dark**, **Light**, and **Liquid Glass**.
 - **Eligible keys:** Counts printable alphanumeric, punctuation, and `Space` keys; ignores modifier-only keys, function keys, navigation keys, held-key auto-repeats, and `Ctrl`/`Alt`/`Meta` shortcuts (while preserving Windows `AltGr` international input).
 - **Editing keys:** `Backspace`, `Delete`, `Enter`, and `Tab` refresh the idle timer so the widget stays visible while editing without inflating printable WPM.
 - **IME, dead keys & non-Latin layouts:** Physical key events continue to trigger timing estimates, though composed characters from IME candidates or dead keys reflect raw key presses rather than committed character count.
@@ -40,13 +41,13 @@ Package JAR and stage runtime dependencies into `target\app`:
 Run the desktop application directly:
 
 ```powershell
-java -jar target\app\typiq-0.1.0.jar
+java -jar target\app\typiq-0.2.0.jar
 ```
 
 Run with privacy-safe pipeline diagnostic logging (`--debug` logs integer key codes, modifier bitmasks, filter outcomes, WPM updates, and EDT UI state transitions — never typed characters or document text):
 
 ```powershell
-java -jar target\app\typiq-0.1.0.jar --debug
+java -jar target\app\typiq-0.2.0.jar --debug
 ```
 
 Build the Windows installers (`.exe` and `.msi`), portable ZIP, and SHA-256 checksums (`-BootstrapWix` automatically fetches portable WiX Toolset v3.14.1 into `tools\wix3\` if not already installed):
@@ -56,16 +57,16 @@ powershell -ExecutionPolicy Bypass -File .\packaging\build-package.ps1 -PackageT
 ```
 
 Outputs under `target\dist\`:
-- `Typiq-0.1.0.exe` (per-user setup wizard, Start Menu & Desktop shortcuts, no Admin UAC prompt)
-- `Typiq-0.1.0.msi` (Windows Installer package for interactive or silent `msiexec /i` deployment)
-- `Typiq-0.1.0-windows-portable.zip` (portable self-contained app-image bundle)
+- `Typiq-0.2.0.exe` (per-user setup wizard, Start Menu & Desktop shortcuts, no Admin UAC prompt)
+- `Typiq-0.2.0.msi` (Windows Installer package for interactive or silent `msiexec /i` deployment)
+- `Typiq-0.2.0-windows-portable.zip` (portable self-contained app-image bundle)
 - `SHA256SUMS.txt`
 
 > **Windows SmartScreen note:** Unsigned releases may trigger a SmartScreen prompt on first download (`More info` → `Run anyway`). Verify file integrity against `SHA256SUMS.txt` published alongside each release.
 
 ## Windows 11 Verification Checklist
 
-1. Launch `target\dist\Typiq\Typiq.exe` (or `java -jar target\app\typiq-0.1.0.jar --debug`) on an unlocked Windows 11 desktop and click **Enable Monitoring** on the consent prompt.
+1. Launch `target\dist\Typiq\Typiq.exe` (or `java -jar target\app\typiq-0.2.0.jar --debug`) on an unlocked Windows 11 desktop and click **Enable Monitoring** on the consent prompt.
 2. Test typing sentences, numbers, spaces, punctuation, and Backspace inside **Notepad**, **Microsoft Word**, **Visual Studio Code**, and a **web browser text field**.
 3. Confirm in each application:
    - Status switches from `Ready` to `Typing` and the floating widget appears without stealing focus.
