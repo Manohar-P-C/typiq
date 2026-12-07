@@ -124,7 +124,7 @@ public final class Main {
     public static String appVersion() {
         Package pkg = Main.class.getPackage();
         String version = pkg == null ? null : pkg.getImplementationVersion();
-        return (version == null || version.isBlank()) ? "0.3.0" : version;
+        return (version == null || version.isBlank()) ? "0.4.0" : version;
     }
 
     private void startUi() {

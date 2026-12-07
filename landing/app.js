@@ -1,5 +1,5 @@
 (() => {
-    const FALLBACK_VERSION = "0.3.0";
+    const FALLBACK_VERSION = "0.4.0";
     const RELEASE_API_URL = "https://api.github.com/repos/Manohar-P-C/typiq/releases/latest";
 
     const previewImg = document.getElementById("widget-preview-img");
@@ -145,7 +145,7 @@
                 applyReleaseVersion(version, { exe, msi, zip, sums });
             }
         } catch {
-            // Keep static v0.3.0 fallback untouched when offline or rate-limited.
+            // Keep static v0.4.0 fallback untouched when offline or rate-limited.
         }
     }
 
