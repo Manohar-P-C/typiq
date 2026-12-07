@@ -6,7 +6,7 @@
 
     <groupId>com.typiq</groupId>
     <artifactId>typiq</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <packaging>jar</packaging>
 
     <name>Typiq</name>

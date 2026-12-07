@@ -21,6 +21,7 @@ class SettingsStoreTest {
         assertFalse(initial.consentDecided());
         assertFalse(initial.monitoringEnabled());
         assertFalse(initial.launchAtStartup());
+        assertTrue(initial.autoCheckUpdates());
         assertEquals(2000, initial.idleTimeoutMs());
 
         AppSettings custom = new AppSettings(
@@ -32,7 +33,8 @@ class SettingsStoreTest {
                 true,
                 140,
                 80,
-                true
+                true,
+                false
         );
         store.save(custom);
 
@@ -53,6 +55,7 @@ class SettingsStoreTest {
                 widget.corner=CENTER
                 widget.x=notanumber
                 os.launchAtStartup=maybe
+                updates.autoCheck=definitely_not
                 """);
 
         SettingsStore store = new SettingsStore(file);
@@ -66,5 +69,6 @@ class SettingsStoreTest {
         assertEquals(AppSettings.UNSET_COORD, loaded.widgetX());
         assertTrue(loaded.rememberPosition());
         assertFalse(loaded.launchAtStartup());
+        assertTrue(loaded.autoCheckUpdates());
     }
 }

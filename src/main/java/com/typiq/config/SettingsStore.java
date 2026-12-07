@@ -24,6 +24,7 @@ public final class SettingsStore {
     private static final String KEY_WIDGET_X = "widget.x";
     private static final String KEY_WIDGET_Y = "widget.y";
     private static final String KEY_LAUNCH_AT_STARTUP = "os.launchAtStartup";
+    private static final String KEY_AUTO_CHECK_UPDATES = "updates.autoCheck";
 
     private final Path settingsPath;
 
@@ -72,6 +73,7 @@ public final class SettingsStore {
         int widgetX = parseInt(props.getProperty(KEY_WIDGET_X), AppSettings.UNSET_COORD);
         int widgetY = parseInt(props.getProperty(KEY_WIDGET_Y), AppSettings.UNSET_COORD);
         boolean launchAtStartup = parseBoolean(props.getProperty(KEY_LAUNCH_AT_STARTUP), defaults.launchAtStartup());
+        boolean autoCheckUpdates = parseBoolean(props.getProperty(KEY_AUTO_CHECK_UPDATES), defaults.autoCheckUpdates());
 
         return new AppSettings(
                 consentDecided,
@@ -82,7 +84,8 @@ public final class SettingsStore {
                 rememberPosition,
                 widgetX,
                 widgetY,
-                launchAtStartup
+                launchAtStartup,
+                autoCheckUpdates
         );
     }
 
@@ -103,6 +106,7 @@ public final class SettingsStore {
             props.setProperty(KEY_WIDGET_Y, Integer.toString(settings.widgetY()));
         }
         props.setProperty(KEY_LAUNCH_AT_STARTUP, Boolean.toString(settings.launchAtStartup()));
+        props.setProperty(KEY_AUTO_CHECK_UPDATES, Boolean.toString(settings.autoCheckUpdates()));
 
         Path tempFile = settingsPath.resolveSibling(settingsPath.getFileName() + ".tmp");
         try (OutputStream out = Files.newOutputStream(tempFile)) {

@@ -39,6 +39,7 @@ public final class SettingsDialog extends JDialog {
     private final JComboBox<AppSettings.WidgetCorner> cornerCombo;
     private final JCheckBox rememberPositionCheckbox;
     private final JCheckBox launchAtStartupCheckbox;
+    private final JCheckBox autoCheckUpdatesCheckbox;
     private final JLabel statusBanner;
     private final JLabel lifetimeStatsLabel;
 
@@ -52,6 +53,21 @@ public final class SettingsDialog extends JDialog {
             Runnable onSnapToCorner,
             Runnable onResetSession,
             Runnable onResetLifetimeStats,
+            Runnable onQuitApp
+    ) {
+        this(initialSettings, hookErrorMessage, initialLifetimeStats, onApplySettings,
+                onSnapToCorner, onResetSession, onResetLifetimeStats, () -> {}, onQuitApp);
+    }
+
+    public SettingsDialog(
+            AppSettings initialSettings,
+            String hookErrorMessage,
+            LifetimeStats initialLifetimeStats,
+            Consumer<AppSettings> onApplySettings,
+            Runnable onSnapToCorner,
+            Runnable onResetSession,
+            Runnable onResetLifetimeStats,
+            Runnable onCheckForUpdates,
             Runnable onQuitApp
     ) {
         super((Frame) null, "Typiq Settings", false);
@@ -123,10 +139,15 @@ public final class SettingsDialog extends JDialog {
         gbc.gridy = 5;
         form.add(launchAtStartupCheckbox, gbc);
 
+        autoCheckUpdatesCheckbox = new JCheckBox("Automatically check GitHub Releases for updates");
+        autoCheckUpdatesCheckbox.setSelected(initialSettings.autoCheckUpdates());
+        gbc.gridy = 6;
+        form.add(autoCheckUpdatesCheckbox, gbc);
+
         lifetimeStatsLabel = new JLabel();
         lifetimeStatsLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lifetimeStatsLabel.setForeground(new Color(15, 23, 42));
-        gbc.gridy = 6;
+        gbc.gridy = 7;
         gbc.insets = new Insets(10, 4, 2, 4);
         form.add(lifetimeStatsLabel, gbc);
 
@@ -138,7 +159,7 @@ public final class SettingsDialog extends JDialog {
                         + "</body></html>"
         );
         privacyNote.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        gbc.gridy = 7;
+        gbc.gridy = 8;
         gbc.insets = new Insets(6, 4, 2, 4);
         form.add(privacyNote, gbc);
 
@@ -181,6 +202,16 @@ public final class SettingsDialog extends JDialog {
         utilityRow.add(resetLifetimeBtn);
         utilityRow.add(quitBtn);
 
+        JPanel primaryBar = new JPanel(new BorderLayout());
+        JPanel updatePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JButton checkUpdatesBtn = new JButton("Check for Updates...");
+        checkUpdatesBtn.addActionListener(e -> {
+            if (onCheckForUpdates != null) {
+                onCheckForUpdates.run();
+            }
+        });
+        updatePanel.add(checkUpdatesBtn);
+
         JPanel primaryRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         JButton cancelBtn = new JButton("Close");
         cancelBtn.addActionListener(e -> setVisible(false));
@@ -197,10 +228,12 @@ public final class SettingsDialog extends JDialog {
 
         primaryRow.add(cancelBtn);
         primaryRow.add(saveBtn);
+        primaryBar.add(updatePanel, BorderLayout.WEST);
+        primaryBar.add(primaryRow, BorderLayout.EAST);
 
         bottomBar.add(utilityRow);
         bottomBar.add(Box.createVerticalStrut(8));
-        bottomBar.add(primaryRow);
+        bottomBar.add(primaryBar);
 
         root.add(statusBanner, BorderLayout.NORTH);
         root.add(form, BorderLayout.CENTER);
@@ -208,7 +241,7 @@ public final class SettingsDialog extends JDialog {
 
         setContentPane(root);
         refreshFromSettings(initialSettings, hookErrorMessage, initialLifetimeStats);
-        setMinimumSize(new Dimension(500, 430));
+        setMinimumSize(new Dimension(520, 460));
         pack();
         setLocationRelativeTo(null);
     }
@@ -225,6 +258,7 @@ public final class SettingsDialog extends JDialog {
         cornerCombo.setSelectedItem(settings.corner());
         rememberPositionCheckbox.setSelected(settings.rememberPosition());
         launchAtStartupCheckbox.setSelected(settings.launchAtStartup());
+        autoCheckUpdatesCheckbox.setSelected(settings.autoCheckUpdates());
         if (lifetimeStats != null) {
             lifetimeStatsLabel.setText(formatLifetimeSummary(lifetimeStats));
         }
@@ -271,6 +305,7 @@ public final class SettingsDialog extends JDialog {
         AppSettings.WidgetCorner corner = (AppSettings.WidgetCorner) cornerCombo.getSelectedItem();
         boolean rememberPos = rememberPositionCheckbox.isSelected();
         boolean launchStartup = launchAtStartupCheckbox.isSelected();
+        boolean autoCheckUpdates = autoCheckUpdatesCheckbox.isSelected();
 
         int x = rememberPos ? currentSettings.widgetX() : AppSettings.UNSET_COORD;
         int y = rememberPos ? currentSettings.widgetY() : AppSettings.UNSET_COORD;
@@ -287,7 +322,8 @@ public final class SettingsDialog extends JDialog {
                 rememberPos,
                 x,
                 y,
-                launchStartup
+                launchStartup,
+                autoCheckUpdates
         );
     }
 

@@ -29,6 +29,7 @@ public final class TrayController {
     private final Runnable onToggleMonitoring;
     private final Runnable onResetSession;
     private final Runnable onOpenSettings;
+    private final Runnable onCheckForUpdates;
     private final Runnable onQuit;
 
     private TrayIcon trayIcon;
@@ -53,10 +54,22 @@ public final class TrayController {
             Runnable onOpenSettings,
             Runnable onQuit
     ) {
+        this(onToggleVisibility, onToggleMonitoring, onResetSession, onOpenSettings, () -> {}, onQuit);
+    }
+
+    public TrayController(
+            Runnable onToggleVisibility,
+            Runnable onToggleMonitoring,
+            Runnable onResetSession,
+            Runnable onOpenSettings,
+            Runnable onCheckForUpdates,
+            Runnable onQuit
+    ) {
         this.onToggleVisibility = Objects.requireNonNull(onToggleVisibility, "onToggleVisibility");
         this.onToggleMonitoring = Objects.requireNonNull(onToggleMonitoring, "onToggleMonitoring");
         this.onResetSession = Objects.requireNonNull(onResetSession, "onResetSession");
         this.onOpenSettings = Objects.requireNonNull(onOpenSettings, "onOpenSettings");
+        this.onCheckForUpdates = Objects.requireNonNull(onCheckForUpdates, "onCheckForUpdates");
         this.onQuit = Objects.requireNonNull(onQuit, "onQuit");
     }
 
@@ -150,6 +163,9 @@ public final class TrayController {
         MenuItem resetItem = new MenuItem("Reset Session");
         resetItem.addActionListener(e -> onResetSession.run());
 
+        MenuItem updatesItem = new MenuItem("Check for Updates...");
+        updatesItem.addActionListener(e -> onCheckForUpdates.run());
+
         MenuItem settingsItem = new MenuItem("Settings...");
         settingsItem.addActionListener(e -> onOpenSettings.run());
 
@@ -161,6 +177,7 @@ public final class TrayController {
         popup.add(visibilityItem);
         popup.add(monitoringItem);
         popup.add(resetItem);
+        popup.add(updatesItem);
         popup.add(settingsItem);
         popup.addSeparator();
         popup.add(quitItem);
@@ -209,6 +226,8 @@ public final class TrayController {
         fallbackVisibilityButton.addActionListener(e -> onToggleVisibility.run());
         fallbackMonitoringButton = new JButton("Pause Monitoring");
         fallbackMonitoringButton.addActionListener(e -> onToggleMonitoring.run());
+        JButton updatesBtn = new JButton("Updates");
+        updatesBtn.addActionListener(e -> onCheckForUpdates.run());
         JButton settingsBtn = new JButton("Settings");
         settingsBtn.addActionListener(e -> onOpenSettings.run());
         JButton quitBtn = new JButton("Quit");
@@ -216,6 +235,7 @@ public final class TrayController {
 
         buttons.add(fallbackVisibilityButton);
         buttons.add(fallbackMonitoringButton);
+        buttons.add(updatesBtn);
         buttons.add(settingsBtn);
         buttons.add(quitBtn);
 

@@ -1,7 +1,7 @@
 param(
     [ValidateSet("auto", "app-image", "exe", "msi", "all")]
     [string]$PackageType = "auto",
-    [string]$AppVersion = "0.2.0",
+    [string]$AppVersion = "0.3.0",
     [switch]$BootstrapWix
 )
 
@@ -85,7 +85,7 @@ try {
         "--description", "Privacy-preserving live typing speed widget",
         "--main-jar", $MainJar,
         "--main-class", "com.typiq.Main",
-        "--add-modules", "java.base,java.desktop,java.logging"
+        "--add-modules", "java.base,java.desktop,java.logging,java.net.http,jdk.crypto.ec,jdk.crypto.mscapi"
     )
     if (Test-Path $IconPath) {
         $CommonArgs += @("--icon", $IconPath)

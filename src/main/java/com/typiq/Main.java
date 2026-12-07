@@ -13,6 +13,7 @@ import com.typiq.ui.ConsentDialog;
 import com.typiq.ui.FloatingWidget;
 import com.typiq.ui.SettingsDialog;
 import com.typiq.ui.TrayController;
+import com.typiq.update.UpdateCoordinator;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -50,6 +51,7 @@ public final class Main {
     private FloatingWidget widget;
     private TrayController trayController;
     private SettingsDialog settingsDialog;
+    private UpdateCoordinator updateCoordinator;
     private Timer uiRefreshTimer;
     private InstanceLock instanceLock;
     private IdleManager.State lastTickState;
@@ -122,7 +124,7 @@ public final class Main {
     public static String appVersion() {
         Package pkg = Main.class.getPackage();
         String version = pkg == null ? null : pkg.getImplementationVersion();
-        return (version == null || version.isBlank()) ? "0.2.0" : version;
+        return (version == null || version.isBlank()) ? "0.3.0" : version;
     }
 
     private void startUi() {
@@ -146,15 +148,30 @@ public final class Main {
                 this::togglePauseMonitoring,
                 trackerService::resetSession,
                 this::openSettings,
+                () -> {
+                    if (updateCoordinator != null) {
+                        updateCoordinator.checkForUpdatesManually();
+                    }
+                },
                 this::quit
         );
         trayController.install();
+
+        updateCoordinator = new UpdateCoordinator(
+                appVersion(),
+                () -> settingsDialog,
+                this::quit
+        );
 
         applyMonitoringPreference(settings.monitoringEnabled(), true);
 
         uiRefreshTimer = new Timer(UI_REFRESH_INTERVAL_MS, e -> refreshUiTick());
         uiRefreshTimer.start();
         refreshUiTick();
+
+        if (!firstConsentPrompt) {
+            updateCoordinator.scheduleStartupCheckIfEnabled(settings.consentDecided(), settings.autoCheckUpdates());
+        }
 
         if (!settings.monitoringEnabled() && keyboardMonitor.getLastError() == null) {
             trayController.showInfoMessage(
@@ -275,6 +292,11 @@ public final class Main {
                         }
                         refreshUiTick();
                     },
+                    () -> {
+                        if (updateCoordinator != null) {
+                            updateCoordinator.checkForUpdatesManually();
+                        }
+                    },
                     this::quit
             );
         } else {
@@ -332,6 +354,9 @@ public final class Main {
         }
         if (uiRefreshTimer != null) {
             uiRefreshTimer.stop();
+        }
+        if (updateCoordinator != null) {
+            updateCoordinator.dispose();
         }
         stopHookSafely();
         saveStatsSync();

@@ -12,7 +12,8 @@ public record AppSettings(
         boolean rememberPosition,
         int widgetX,
         int widgetY,
-        boolean launchAtStartup
+        boolean launchAtStartup,
+        boolean autoCheckUpdates
 ) {
     public static final int MIN_IDLE_TIMEOUT_MS = 1000;
     public static final int MAX_IDLE_TIMEOUT_MS = 15000;
@@ -63,6 +64,21 @@ public record AppSettings(
         }
     }
 
+    public AppSettings(
+            boolean consentDecided,
+            boolean monitoringEnabled,
+            int idleTimeoutMs,
+            ThemeMode theme,
+            WidgetCorner corner,
+            boolean rememberPosition,
+            int widgetX,
+            int widgetY,
+            boolean launchAtStartup
+    ) {
+        this(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, rememberPosition,
+                widgetX, widgetY, launchAtStartup, true);
+    }
+
     public AppSettings {
         idleTimeoutMs = clampIdleTimeout(idleTimeoutMs);
         theme = theme == null ? ThemeMode.SYSTEM : theme;
@@ -79,7 +95,8 @@ public record AppSettings(
                 true,
                 UNSET_COORD,
                 UNSET_COORD,
-                false
+                false,
+                true
         );
     }
 
@@ -92,36 +109,40 @@ public record AppSettings(
     }
 
     public AppSettings withConsent(boolean decided, boolean enabled) {
-        return new AppSettings(decided, enabled, idleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, launchAtStartup);
+        return new AppSettings(decided, enabled, idleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, launchAtStartup, autoCheckUpdates);
     }
 
     public AppSettings withMonitoringEnabled(boolean enabled) {
-        return new AppSettings(consentDecided, enabled, idleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, launchAtStartup);
+        return new AppSettings(consentDecided, enabled, idleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, launchAtStartup, autoCheckUpdates);
     }
 
     public AppSettings withIdleTimeoutMs(int newIdleTimeoutMs) {
-        return new AppSettings(consentDecided, monitoringEnabled, newIdleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, launchAtStartup);
+        return new AppSettings(consentDecided, monitoringEnabled, newIdleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, launchAtStartup, autoCheckUpdates);
     }
 
     public AppSettings withTheme(ThemeMode newTheme) {
-        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, newTheme, corner, rememberPosition, widgetX, widgetY, launchAtStartup);
+        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, newTheme, corner, rememberPosition, widgetX, widgetY, launchAtStartup, autoCheckUpdates);
     }
 
     public AppSettings withCorner(WidgetCorner newCorner) {
-        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, newCorner, rememberPosition, UNSET_COORD, UNSET_COORD, launchAtStartup);
+        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, newCorner, rememberPosition, UNSET_COORD, UNSET_COORD, launchAtStartup, autoCheckUpdates);
     }
 
     public AppSettings withPosition(int x, int y) {
-        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, rememberPosition, x, y, launchAtStartup);
+        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, rememberPosition, x, y, launchAtStartup, autoCheckUpdates);
     }
 
     public AppSettings withRememberPosition(boolean remember) {
         int x = remember ? widgetX : UNSET_COORD;
         int y = remember ? widgetY : UNSET_COORD;
-        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, remember, x, y, launchAtStartup);
+        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, remember, x, y, launchAtStartup, autoCheckUpdates);
     }
 
     public AppSettings withLaunchAtStartup(boolean startup) {
-        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, startup);
+        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, startup, autoCheckUpdates);
+    }
+
+    public AppSettings withAutoCheckUpdates(boolean autoCheck) {
+        return new AppSettings(consentDecided, monitoringEnabled, idleTimeoutMs, theme, corner, rememberPosition, widgetX, widgetY, launchAtStartup, autoCheck);
     }
 }
