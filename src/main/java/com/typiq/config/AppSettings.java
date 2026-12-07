@@ -24,7 +24,8 @@ public record AppSettings(
         SYSTEM("System"),
         DARK("Dark"),
         LIGHT("Light"),
-        LIQUID_GLASS("Liquid Glass");
+        LIQUID_GLASS("Liquid Glass"),
+        CASE_FILE("Case File");
 
         private final String displayName;
 

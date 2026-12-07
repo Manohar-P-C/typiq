@@ -10,6 +10,7 @@ import javax.accessibility.AccessibleRole;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -17,6 +18,7 @@ import javax.swing.JWindow;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -31,9 +33,11 @@ import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Shape;
 import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -60,16 +64,20 @@ public final class FloatingWidget extends JWindow {
     private boolean lastLoggedUiVisible;
 
     private final GlassCardPanel cardPanel;
+    private final StatusTagPanel statusGroup;
     private final PulseDotIndicator statusDot;
     private final JLabel statusLabel;
+    private final JPanel wpmGroup;
     private final JLabel wpmValueLabel;
     private final JLabel wpmUnitLabel;
+    private final JPanel metaColumn;
     private final JLabel avgWpmLabel;
     private final JLabel sessionMetaLabel;
     private final JLabel brandLabel;
     private final GlyphButton pauseResumeButton;
     private final GlyphButton settingsButton;
     private final GlyphButton hideButton;
+    private final Icon caseFileKeyboardIcon = new KeyboardGlyphIcon();
 
     private final Consumer<Point> onPositionChanged;
     private boolean manualVisible;
@@ -103,15 +111,14 @@ public final class FloatingWidget extends JWindow {
         JPanel headerRow = new JPanel(new BorderLayout(6, 0));
         headerRow.setOpaque(false);
 
-        JPanel statusGroup = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        statusGroup.setOpaque(false);
+        statusGroup = new StatusTagPanel();
         statusDot = new PulseDotIndicator();
         statusLabel = new JLabel("Ready");
         statusLabel.setFont(new Font("Segoe UI", Font.BOLD, 11));
         statusGroup.add(statusDot);
         statusGroup.add(statusLabel);
 
-        JPanel controlGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
+        JPanel controlGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 3, 0));
         controlGroup.setOpaque(false);
         pauseResumeButton = new GlyphButton(GlyphButton.Glyph.PAUSE, "Pause or resume monitoring", onTogglePause);
         settingsButton = new GlyphButton(GlyphButton.Glyph.SETTINGS, "Open Typiq settings", onOpenSettings);
@@ -136,7 +143,7 @@ public final class FloatingWidget extends JWindow {
         JPanel metricRow = new JPanel(new BorderLayout(8, 0));
         metricRow.setOpaque(false);
 
-        JPanel wpmGroup = new JPanel();
+        wpmGroup = new JPanel();
         wpmGroup.setOpaque(false);
         wpmGroup.setLayout(new BoxLayout(wpmGroup, BoxLayout.X_AXIS));
 
@@ -152,7 +159,7 @@ public final class FloatingWidget extends JWindow {
         wpmGroup.add(wpmValueLabel);
         wpmGroup.add(wpmUnitLabel);
 
-        JPanel metaColumn = new JPanel();
+        metaColumn = new JPanel();
         metaColumn.setOpaque(false);
         metaColumn.setLayout(new BoxLayout(metaColumn, BoxLayout.Y_AXIS));
         metaColumn.add(Box.createVerticalGlue());
@@ -167,6 +174,7 @@ public final class FloatingWidget extends JWindow {
 
         sessionMetaLabel = new JLabel("0 keys \u2022 0:00");
         sessionMetaLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        sessionMetaLabel.setIconTextGap(5);
         sessionMetaLabel.setAlignmentX(RIGHT_ALIGNMENT);
 
         metaColumn.add(brandLabel);
@@ -174,6 +182,7 @@ public final class FloatingWidget extends JWindow {
         metaColumn.add(avgWpmLabel);
         metaColumn.add(Box.createVerticalStrut(1));
         metaColumn.add(sessionMetaLabel);
+        metaColumn.add(Box.createVerticalStrut(4));
 
         metricRow.add(wpmGroup, BorderLayout.WEST);
         metricRow.add(metaColumn, BorderLayout.EAST);
@@ -293,12 +302,37 @@ public final class FloatingWidget extends JWindow {
     }
 
     private void applyPalette() {
+        boolean isCaseFile = palette.caseFile();
+        String fontFamily = isCaseFile ? Font.SERIF : "Segoe UI";
+
+        cardPanel.setBorder(isCaseFile
+                ? BorderFactory.createEmptyBorder(11, 14, 10, 16)
+                : BorderFactory.createEmptyBorder(10, 14, 10, 12));
+        statusGroup.setBorder(isCaseFile
+                ? BorderFactory.createEmptyBorder(1, 5, 1, 7)
+                : BorderFactory.createEmptyBorder(0, 0, 0, 0));
+
+        statusLabel.setFont(new Font(fontFamily, Font.BOLD, 11));
+        wpmValueLabel.setFont(new Font(fontFamily, Font.BOLD, isCaseFile ? 30 : 32));
+        wpmUnitLabel.setFont(new Font(fontFamily, Font.BOLD, 11));
+        brandLabel.setFont(new Font(fontFamily, Font.BOLD, 10));
+        avgWpmLabel.setFont(new Font(fontFamily, Font.BOLD, 11));
+        sessionMetaLabel.setFont(new Font(fontFamily, Font.PLAIN, isCaseFile ? 10 : 11));
+        sessionMetaLabel.setIconTextGap(isCaseFile ? 4 : 5);
+        sessionMetaLabel.setBorder(isCaseFile
+                ? BorderFactory.createEmptyBorder(0, 0, 0, 2)
+                : BorderFactory.createEmptyBorder());
+        sessionMetaLabel.setIcon(isCaseFile ? caseFileKeyboardIcon : null);
+
         applyStatusForeground();
         wpmValueLabel.setForeground(palette.primaryText());
         wpmUnitLabel.setForeground(palette.secondaryText());
-        avgWpmLabel.setForeground(palette.accent());
+        avgWpmLabel.setForeground(isCaseFile ? palette.primaryText() : palette.accent());
         sessionMetaLabel.setForeground(palette.secondaryText());
         brandLabel.setForeground(palette.mutedText());
+
+        cardPanel.revalidate();
+        statusGroup.repaint();
         pauseResumeButton.repaint();
         settingsButton.repaint();
         hideButton.repaint();
@@ -306,6 +340,10 @@ public final class FloatingWidget extends JWindow {
     }
 
     private void applyStatusForeground() {
+        if (palette.caseFile()) {
+            statusLabel.setForeground(new Color(28, 22, 16));
+            return;
+        }
         Color statusColor = switch (currentState) {
             case ACTIVE -> palette.accent();
             case IDLE -> palette.secondaryText();
@@ -415,7 +453,94 @@ public final class FloatingWidget extends JWindow {
         return String.format("%d keys \u2022 %d:%02d", keystrokes, minutes, seconds);
     }
 
+    private final class StatusTagPanel extends JPanel {
+        StatusTagPanel() {
+            super(new FlowLayout(FlowLayout.LEFT, 6, 0));
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            if (!palette.caseFile()) {
+                return;
+            }
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth();
+            int h = getHeight();
+
+            // Aged parchment slip behind top-left status label.
+            Path2D.Float slip = buildTornParchmentTag(1.5f, 1.0f, w - 3f, h - 2.5f);
+            g.setColor(new Color(0, 0, 0, 95));
+            g.translate(0.8f, 1.2f);
+            g.fill(slip);
+            g.translate(-0.8f, -1.2f);
+
+            g.setPaint(new GradientPaint(0, 0, new Color(236, 217, 173), 0, h, new Color(209, 184, 132)));
+            g.fill(slip);
+            g.setColor(new Color(128, 102, 62, 185));
+            g.setStroke(new BasicStroke(0.9f));
+            g.draw(slip);
+            g.dispose();
+        }
+
+        private static Path2D.Float buildTornParchmentTag(float x, float y, float w, float h) {
+            Path2D.Float p = new Path2D.Float();
+            p.moveTo(x + 2f, y);
+            p.lineTo(x + w - 2.5f, y + 0.6f);
+            p.lineTo(x + w, y + h * 0.30f);
+            p.lineTo(x + w - 1.6f, y + h * 0.56f);
+            p.lineTo(x + w - 0.3f, y + h - 0.8f);
+            p.lineTo(x + 1.5f, y + h);
+            p.lineTo(x, y + h * 0.65f);
+            p.lineTo(x + 1.1f, y + h * 0.32f);
+            p.closePath();
+            return p;
+        }
+    }
+
+    private final class KeyboardGlyphIcon implements Icon {
+        @Override
+        public int getIconWidth() {
+            return 13;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 9;
+        }
+
+        @Override
+        public void paintIcon(Component c, Graphics graphics, int x, int y) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(palette.secondaryText());
+            g.setStroke(new BasicStroke(1.0f));
+            g.draw(new RoundRectangle2D.Float(x + 0.5f, y + 0.5f, 12f, 8f, 2f, 2f));
+            // Compact keycap dots + spacebar
+            g.fillRect(x + 2, y + 2, 2, 1);
+            g.fillRect(x + 5, y + 2, 2, 1);
+            g.fillRect(x + 8, y + 2, 3, 1);
+            g.fillRect(x + 2, y + 4, 2, 1);
+            g.fillRect(x + 5, y + 4, 2, 1);
+            g.fillRect(x + 8, y + 4, 3, 1);
+            g.fillRect(x + 3, y + 6, 7, 1);
+            g.dispose();
+        }
+    }
+
     private final class GlassCardPanel extends JPanel {
+        private static final float[] GRAIN_X = {
+                0.08f, 0.14f, 0.21f, 0.29f, 0.36f, 0.44f, 0.53f, 0.61f, 0.72f, 0.83f, 0.91f,
+                0.11f, 0.19f, 0.27f, 0.38f, 0.49f, 0.58f, 0.67f, 0.76f, 0.86f, 0.94f, 0.16f,
+                0.24f, 0.33f, 0.42f, 0.55f, 0.64f, 0.74f, 0.81f, 0.89f, 0.06f, 0.47f, 0.69f
+        };
+        private static final float[] GRAIN_Y = {
+                0.18f, 0.42f, 0.67f, 0.25f, 0.81f, 0.34f, 0.56f, 0.19f, 0.73f, 0.31f, 0.62f,
+                0.78f, 0.31f, 0.51f, 0.69f, 0.22f, 0.84f, 0.45f, 0.28f, 0.65f, 0.49f, 0.58f,
+                0.86f, 0.37f, 0.16f, 0.72f, 0.39f, 0.88f, 0.52f, 0.21f, 0.53f, 0.46f, 0.61f
+        };
+
         GlassCardPanel() {
             setOpaque(false);
         }
@@ -429,12 +554,18 @@ public final class FloatingWidget extends JWindow {
             int w = getWidth();
             int h = getHeight();
 
+            if (palette.caseFile()) {
+                paintCaseFile(g, w, h);
+                g.dispose();
+                return;
+            }
+
             RoundRectangle2D.Float outer = new RoundRectangle2D.Float(0.5f, 0.5f, w - 1f, h - 1f, CORNER_ARC, CORNER_ARC);
             g.setPaint(new GradientPaint(0, 0, palette.surfaceTop(), 0, h, palette.surfaceBottom()));
             g.fill(outer);
 
             if (palette.liquidGlass()) {
-                java.awt.Shape oldClip = g.getClip();
+                Shape oldClip = g.getClip();
                 g.clip(outer);
 
                 // Upper-left diagonal glossy specular sheen.
@@ -474,6 +605,174 @@ public final class FloatingWidget extends JWindow {
             g.draw(outer);
             g.dispose();
         }
+
+        private void paintCaseFile(Graphics2D g, int w, int h) {
+            RoundRectangle2D.Float parchmentFrame = new RoundRectangle2D.Float(
+                    1.0f, 3.0f, w - 2.0f, h - 4.0f, 18f, 18f);
+
+            // Outer aged-parchment backing frame.
+            g.setPaint(new GradientPaint(0, 2, new Color(233, 214, 170), w, h, new Color(193, 165, 114)));
+            g.fill(parchmentFrame);
+
+            // Subtle torn-paper dark inner board cutout.
+            Path2D.Float tornInner = buildTornInnerCutout(w, h);
+            Shape oldClip = g.getClip();
+            g.clip(tornInner);
+
+            g.setPaint(new GradientPaint(0, 6, palette.surfaceTop(), 0, h, palette.surfaceBottom()));
+            g.fillRect(0, 0, w, h);
+
+            // Light charcoal paper texture speckles (static array for minimal paint cost).
+            for (int i = 0; i < GRAIN_X.length; i++) {
+                float gx = GRAIN_X[i] * w;
+                float gy = GRAIN_Y[i] * h;
+                g.setColor((i % 2 == 0) ? new Color(240, 224, 186, 16) : new Color(0, 0, 0, 48));
+                g.fillRect(Math.round(gx), Math.round(gy), 2, 1);
+            }
+
+            // Subtle fingerprint watermark on right side behind metadata.
+            float fpCenterX = w - 28f;
+            float fpCenterY = h * 0.62f;
+            g.setStroke(new BasicStroke(0.85f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            for (int ring = 1; ring <= 9; ring++) {
+                float rx = ring * 3.1f;
+                float ry = ring * 4.3f;
+                g.setColor(new Color(235, 218, 182, ring % 2 == 0 ? 22 : 14));
+                g.draw(new Arc2D.Float(
+                        fpCenterX - rx, fpCenterY - ry, rx * 2f, ry * 2f,
+                        (ring * 19) % 45, 290f - (ring * 8f), Arc2D.OPEN
+                ));
+            }
+
+            // Vertical divider between WPM readout and right-side metadata.
+            int dividerX = resolveDividerX(w);
+            g.setColor(new Color(228, 209, 168, 120));
+            g.setStroke(new BasicStroke(0.95f));
+            g.draw(new Line2D.Float(dividerX, 38f, dividerX, h - 13f));
+
+            // Hand-drawn red evidence underline accents under live WPM and Avg WPM.
+            g.setPaint(new GradientPaint(18, 0, new Color(185, 28, 28, 230), dividerX - 10, 0, new Color(220, 38, 38, 175)));
+            g.setStroke(new BasicStroke(1.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            Path2D.Float wpmUnderline = new Path2D.Float();
+            wpmUnderline.moveTo(18f, h - 12.5f);
+            wpmUnderline.quadTo((18f + dividerX - 11f) * 0.5f, h - 14.5f, dividerX - 12f, h - 13.0f);
+            g.draw(wpmUnderline);
+
+            Point avgOrigin = javax.swing.SwingUtilities.convertPoint(avgWpmLabel, 0, avgWpmLabel.getHeight(), this);
+            int avgY = avgOrigin.y + 1;
+            int avgLeft = Math.max(dividerX + 9, avgOrigin.x);
+            int avgRight = avgOrigin.x + avgWpmLabel.getWidth();
+            if (avgY > 40 && avgY < h - 10 && avgRight > avgLeft) {
+                g.setPaint(new GradientPaint(avgLeft, 0, new Color(185, 28, 28, 235), avgRight, 0, new Color(220, 38, 38, 175)));
+                g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.draw(new Line2D.Float(avgLeft, avgY, avgRight, avgY - 0.8f));
+            }
+
+            g.setClip(oldClip);
+
+            // Crisp warm deckled edge highlight along the torn paper border.
+            g.setColor(new Color(246, 232, 198, 200));
+            g.setStroke(new BasicStroke(0.95f));
+            g.draw(tornInner);
+
+            // Subtle corner & top red investigation strings.
+            paintRedStrings(g, w, h);
+
+            // Outer parchment frame rim.
+            g.setColor(new Color(128, 102, 62, 210));
+            g.setStroke(new BasicStroke(1.1f));
+            g.draw(parchmentFrame);
+
+            // Red pushpin centered on the top rim.
+            paintPushpin(g, w / 2.0f, 5.0f);
+        }
+
+        private int resolveDividerX(int w) {
+            int wpmRight = wpmGroup.getX() + wpmGroup.getWidth();
+            int metaLeft = metaColumn.getX();
+            if (wpmRight > 20 && metaLeft > wpmRight + 4) {
+                return (wpmRight + metaLeft) / 2;
+            }
+            return Math.round(w * 0.48f);
+        }
+
+        private static Path2D.Float buildTornInnerCutout(int w, int h) {
+            float left = 5.5f;
+            float top = 8.0f;
+            float right = w - 5.5f;
+            float bottom = h - 5.5f;
+            Path2D.Float p = new Path2D.Float();
+            p.moveTo(left + 8f, top);
+            int topSteps = 14;
+            for (int i = 1; i <= topSteps; i++) {
+                float t = i / (float) topSteps;
+                float x = (left + 8f) + t * ((right - 8f) - (left + 8f));
+                float jitter = ((i % 3 == 0) ? 1.1f : ((i % 2 == 0) ? -0.9f : 0.4f));
+                p.lineTo(x, top + jitter);
+            }
+            p.lineTo(right, top + 7f);
+            p.lineTo(right - 0.9f, h * 0.45f);
+            p.lineTo(right + 0.5f, bottom - 7f);
+            p.lineTo(right - 8f, bottom);
+            for (int i = topSteps - 1; i >= 1; i--) {
+                float t = i / (float) topSteps;
+                float x = (left + 8f) + t * ((right - 8f) - (left + 8f));
+                float jitter = ((i % 3 == 1) ? -1.1f : ((i % 2 == 0) ? 0.8f : -0.3f));
+                p.lineTo(x, bottom + jitter);
+            }
+            p.lineTo(left + 8f, bottom);
+            p.lineTo(left, bottom - 7f);
+            p.lineTo(left + 0.8f, h * 0.50f);
+            p.lineTo(left - 0.5f, top + 7f);
+            p.closePath();
+            return p;
+        }
+
+        private void paintRedStrings(Graphics2D g, int w, int h) {
+            float pinX = w / 2.0f;
+            float pinY = 5.0f;
+            int statusRight = Math.max(76, statusGroup.getX() + statusGroup.getWidth() - 2);
+
+            g.setStroke(new BasicStroke(1.25f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(new Color(0, 0, 0, 95));
+            g.draw(new Line2D.Float(statusRight, 17.5f, pinX, pinY + 1.0f));
+            g.draw(new Line2D.Float(pinX, pinY + 1.0f, w - 12f, 8.5f));
+
+            g.setColor(new Color(185, 28, 28, 235));
+            g.setStroke(new BasicStroke(1.1f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(new Line2D.Float(statusRight, 16.5f, pinX, pinY));
+            g.draw(new Line2D.Float(pinX, pinY, w - 12f, 7.5f));
+
+            // Corner forensic string wraps & knots kept tightly on the parchment border.
+            g.setStroke(new BasicStroke(1.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            // Top-left corner wrap
+            g.draw(new Line2D.Float(3.5f, 18f, 12f, 5f));
+            g.draw(new Line2D.Float(3.5f, 25f, 7.5f, 8f));
+            // Bottom-left corner wrap & knot
+            g.draw(new Line2D.Float(3.5f, h - 11f, 11f, h - 3.5f));
+            g.draw(new Line2D.Float(6f, h - 3.5f, 12.5f, h - 8.5f));
+            g.fill(new Ellipse2D.Float(6.8f, h - 8.5f, 2.8f, 2.8f));
+            // Bottom-right corner wrap & knot (strictly on the outer parchment corner)
+            g.draw(new Line2D.Float(w - 11f, h - 3.5f, w - 3.5f, h - 11f));
+            g.draw(new Line2D.Float(w - 13f, h - 6f, w - 4f, h - 13f));
+            g.fill(new Ellipse2D.Float(w - 9.0f, h - 8.5f, 2.8f, 2.8f));
+            // Top-right corner thread
+            g.draw(new Line2D.Float(w - 12f, 5.5f, w - 4.5f, 23f));
+        }
+
+        private static void paintPushpin(Graphics2D g, float cx, float cy) {
+            g.setColor(new Color(0, 0, 0, 120));
+            g.fill(new Ellipse2D.Float(cx - 4.0f, cy + 0.8f, 8.2f, 8.2f));
+
+            g.setColor(new Color(145, 22, 22));
+            g.fill(new Ellipse2D.Float(cx - 4.2f, cy - 3.6f, 8.4f, 8.4f));
+
+            g.setPaint(new GradientPaint(cx - 3f, cy - 3.5f, new Color(239, 68, 68), cx + 3f, cy + 3f, new Color(153, 27, 27)));
+            g.fill(new Ellipse2D.Float(cx - 3.6f, cy - 4.4f, 7.2f, 7.2f));
+
+            g.setColor(new Color(255, 255, 255, 195));
+            g.fill(new Ellipse2D.Float(cx - 1.7f, cy - 3.2f, 2.2f, 2.2f));
+        }
     }
 
     private final class PulseDotIndicator extends JComponent {
@@ -491,7 +790,7 @@ public final class FloatingWidget extends JWindow {
 
             Color coreColor = switch (currentState) {
                 case ACTIVE -> palette.accent();
-                case IDLE -> palette.mutedText();
+                case IDLE -> palette.caseFile() ? new Color(22, 163, 74) : palette.mutedText();
                 case PAUSED, DISABLED -> palette.warningAccent();
             };
 
@@ -577,12 +876,24 @@ public final class FloatingWidget extends JWindow {
 
             int w = getWidth();
             int h = getHeight();
-            if (hovered) {
-                g.setColor(palette.buttonHoverBg());
-                g.fill(new RoundRectangle2D.Float(1f, 1f, w - 2f, h - 2f, 7f, 7f));
-            }
+            if (palette.caseFile()) {
+                RoundRectangle2D.Float tile = new RoundRectangle2D.Float(0.8f, 0.8f, w - 1.6f, h - 1.6f, 6f, 6f);
+                g.setPaint(hovered
+                        ? new GradientPaint(0, 0, new Color(247, 234, 201), 0, h, new Color(224, 200, 148))
+                        : new GradientPaint(0, 0, new Color(235, 217, 173), 0, h, new Color(209, 183, 130)));
+                g.fill(tile);
+                g.setColor(new Color(120, 95, 56, 190));
+                g.setStroke(new BasicStroke(0.95f));
+                g.draw(tile);
+                g.setColor(new Color(28, 22, 16));
+            } else {
+                if (hovered) {
+                    g.setColor(palette.buttonHoverBg());
+                    g.fill(new RoundRectangle2D.Float(1f, 1f, w - 2f, h - 2f, 7f, 7f));
+                }
 
-            g.setColor(hovered ? palette.primaryText() : palette.secondaryText());
+                g.setColor(hovered ? palette.primaryText() : palette.secondaryText());
+            }
             g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 
             switch (glyph) {

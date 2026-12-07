@@ -10,12 +10,13 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Defines high-contrast glassmorphism and Liquid Glass color tokens,
+ * Defines high-contrast glassmorphism, Liquid Glass, and Case File color tokens,
  * plus Windows system theme detection.
  */
 public record ThemePalette(
         boolean dark,
         boolean liquidGlass,
+        boolean caseFile,
         Color surfaceTop,
         Color surfaceBottom,
         Color outerBorder,
@@ -30,6 +31,28 @@ public record ThemePalette(
         Color buttonHoverBg,
         Color pillIdleBg
 ) {
+    public ThemePalette(
+            boolean dark,
+            boolean liquidGlass,
+            Color surfaceTop,
+            Color surfaceBottom,
+            Color outerBorder,
+            Color innerHighlight,
+            Color primaryText,
+            Color secondaryText,
+            Color mutedText,
+            Color accent,
+            Color accentSoftBg,
+            Color warningAccent,
+            Color warningSoftBg,
+            Color buttonHoverBg,
+            Color pillIdleBg
+    ) {
+        this(dark, liquidGlass, false, surfaceTop, surfaceBottom, outerBorder, innerHighlight,
+                primaryText, secondaryText, mutedText, accent, accentSoftBg, warningAccent,
+                warningSoftBg, buttonHoverBg, pillIdleBg);
+    }
+
     private static final ThemePalette DARK = new ThemePalette(
             true,
             false,
@@ -84,6 +107,25 @@ public record ThemePalette(
             new Color(255, 255, 255, 28)
     );
 
+    private static final ThemePalette CASE_FILE = new ThemePalette(
+            true,
+            false,
+            true,
+            new Color(28, 26, 23, 246),
+            new Color(15, 14, 12, 250),
+            new Color(198, 173, 124, 235),
+            new Color(235, 215, 170, 160),
+            new Color(243, 231, 204),
+            new Color(222, 206, 171),
+            new Color(194, 177, 142),
+            new Color(34, 197, 94),
+            new Color(22, 163, 74, 38),
+            new Color(217, 119, 6),
+            new Color(217, 119, 6, 40),
+            new Color(245, 231, 198, 230),
+            new Color(231, 211, 165, 240)
+    );
+
     public static ThemePalette resolve(AppSettings.ThemeMode mode) {
         if (mode == AppSettings.ThemeMode.LIGHT) {
             return LIGHT;
@@ -93,6 +135,9 @@ public record ThemePalette(
         }
         if (mode == AppSettings.ThemeMode.LIQUID_GLASS) {
             return LIQUID_GLASS;
+        }
+        if (mode == AppSettings.ThemeMode.CASE_FILE) {
+            return CASE_FILE;
         }
         return isWindowsLightTheme() ? LIGHT : DARK;
     }

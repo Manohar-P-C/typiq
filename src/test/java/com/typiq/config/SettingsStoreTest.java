@@ -42,6 +42,11 @@ class SettingsStoreTest {
         assertEquals(custom, reloaded);
         String raw = Files.readString(file);
         assertFalse(raw.contains("keystrokes"));
+
+        AppSettings caseFile = custom.withTheme(AppSettings.ThemeMode.CASE_FILE);
+        store.save(caseFile);
+        assertEquals(AppSettings.ThemeMode.CASE_FILE, store.load().theme());
+        assertEquals("Case File", AppSettings.ThemeMode.CASE_FILE.toString());
     }
 
     @Test

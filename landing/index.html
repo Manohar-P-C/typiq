@@ -4,24 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Typiq — Your typing. Your rhythm.</title>
-    <meta name="description" content="Typiq is a lightweight, privacy-preserving Windows 10 and Windows 11 desktop utility that displays your live typing speed in a non-focus-stealing floating widget.">
+    <meta name="description" content="Typiq is a lightweight, privacy-preserving Windows 10 and Windows 11 desktop utility that displays your live typing speed and all-time average WPM in a non-focus-stealing floating widget.">
     <link rel="icon" type="image/png" href="assets/typiq-icon-256.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <div class="board-canvas" aria-hidden="true">
+        <div class="board-strings-layer"></div>
+        <div class="board-fingerprint fp-top-right"></div>
+        <div class="board-fingerprint fp-mid-left"></div>
+    </div>
+
     <header class="site-header">
         <div class="container header-inner">
-            <a href="#top" class="brand">
+            <a href="#top" class="brand parchment-tag">
                 <img src="assets/typiq-icon-256.png" alt="Typiq icon" class="brand-icon">
                 <span>Typiq</span>
             </a>
-            <nav class="nav-links" aria-label="Primary navigation">
+
+            <nav class="nav-links parchment-strip" aria-label="Primary navigation">
                 <a href="#how-it-works">How it works</a>
                 <a href="#privacy">Privacy</a>
                 <a href="#install">Install</a>
                 <a href="#support">Support</a>
             </nav>
-            <a href="#download" class="btn btn-sm">Download v0.3.0</a>
+
+            <a href="#download" class="btn btn-sm btn-crimson" data-release-label="short">
+                <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 2.5v7.5m0 0L4.8 6.8M8 10l3.2-3.2M3 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Download v0.3.0</span>
+            </a>
         </div>
     </header>
 
@@ -30,136 +46,301 @@
             <div class="container hero-grid">
                 <div class="hero-copy">
                     <div class="badge-row">
-                        <span class="pill">Windows 10 &amp; Windows 11 (64-bit)</span>
-                        <span class="pill pill-muted">Version 0.3.0</span>
+                        <span class="ribbon-tag">Your typing. Your rhythm.</span>
+                        <span class="pill pill-dark">Windows 10 &amp; Windows 11 (64-bit)</span>
+                        <span class="pill pill-muted" data-release-label="version-pill">Version 0.3.0</span>
                     </div>
-                    <p class="tagline">Your typing. Your rhythm.</p>
-                    <h1>Quiet, live typing speed while you actually work.</h1>
+
+                    <h1>
+                        Quiet, live typing speed while you <span class="red-underline">actually work.</span>
+                    </h1>
+
                     <p class="lead">
                         Typiq is a lightweight Windows desktop utility that estimates your live WPM across
-                        editors, browsers, and documents. It floats unobtrusively without stealing focus and hides
+                        editors, browsers, and documents. It stays out of your way without stealing focus and hides
                         automatically two seconds after you pause.
                     </p>
+
                     <div id="download" class="cta-group">
                         <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/Typiq-0.3.0.exe"
-                           class="btn btn-primary">
-                            Download Windows Installer (.exe)
+                           class="btn btn-primary"
+                           data-download-asset="exe">
+                            <svg class="btn-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                <path d="M1.5 2.5L7.3 1.7v5.5H1.5V2.5zm6.7-.9L14.5.7v6.5H8.2V1.6zM1.5 8.2h5.8v5.6l-5.8-.8V8.2zm6.7 0h6.3v6.7l-6.3-.9V8.2z"/>
+                            </svg>
+                            <span>Download for Windows (.exe)</span>
                         </a>
-                        <a href="#install" class="btn btn-secondary">Installation guide</a>
+                        <a href="#install" class="btn btn-secondary">Installation Guide</a>
                     </div>
+
                     <p class="alt-downloads">
                         Also available:
-                        <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/Typiq-0.3.0.msi" class="inline-link">MSI Installer</a>
+                        <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/Typiq-0.3.0.msi"
+                           class="inline-link"
+                           data-download-asset="msi">MSI Installer</a>
                         &bull;
-                        <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/Typiq-0.3.0-windows-portable.zip" class="inline-link">Portable ZIP</a>
+                        <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/Typiq-0.3.0-windows-portable.zip"
+                           class="inline-link"
+                           data-download-asset="zip">Portable ZIP</a>
                         &bull;
-                        <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/SHA256SUMS.txt" class="inline-link">SHA-256 Checksums</a>
+                        <a href="https://github.com/Manohar-P-C/typiq/releases/latest/download/SHA256SUMS.txt"
+                           class="inline-link"
+                           data-download-asset="sums">SHA-256 Checksums</a>
                     </p>
+
                     <p class="meta-note">
                         Installs per-user (no administrator rights required) with bundled Java runtime. Requires explicit consent on first launch.
                     </p>
                 </div>
 
                 <div class="hero-visual">
-                    <div class="preview-card">
-                        <div class="preview-toolbar">
-                            <span class="preview-label">Real Desktop Widget Preview</span>
-                            <div class="theme-switch" role="group" aria-label="Widget preview theme">
-                                <button type="button" class="switch-btn active" data-theme="dark">Dark</button>
-                                <button type="button" class="switch-btn" data-theme="light">Light</button>
-                                <button type="button" class="switch-btn" data-theme="liquid">Liquid Glass</button>
-                            </div>
-                        </div>
+                    <div class="evidence-board-sheet">
+                        <span class="pushpin pin-top-center" aria-hidden="true"></span>
+                        <span class="board-string string-sheet-left" aria-hidden="true"></span>
+                        <span class="board-string string-sheet-right" aria-hidden="true"></span>
+
+                        <div class="sheet-title-badge">Live Widget Preview</div>
+
                         <div class="preview-stage">
                             <img id="widget-preview-img"
                                  src="assets/widget-dark.png"
-                                 alt="Typiq floating desktop widget showing 72 WPM and lifetime average WPM in dark theme">
+                                 width="296"
+                                 height="150"
+                                 alt="Typiq floating desktop widget showing 72 WPM and lifetime average WPM in Dark theme">
                         </div>
+
+                        <div class="theme-switch" role="group" aria-label="Widget preview theme">
+                            <button type="button" class="switch-btn active" data-theme="dark" aria-pressed="true">
+                                Dark
+                            </button>
+                            <button type="button" class="switch-btn" data-theme="light" aria-pressed="false">
+                                Light
+                            </button>
+                            <button type="button" class="switch-btn" data-theme="liquid" aria-pressed="false">
+                                Liquid Glass
+                            </button>
+                            <button type="button" class="switch-btn" data-theme="case-file" aria-pressed="false">
+                                Case File
+                            </button>
+                        </div>
+
                         <p class="preview-caption">
                             Always-on-top, non-focus-stealing Swing widget. Automatically hides after 2 seconds of idle time.
                         </p>
+
+                        <span class="sheet-fingerprint" aria-hidden="true"></span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="how-it-works" class="section">
+        <section id="how-it-works" class="section board-section">
             <div class="container">
-                <h2>Built to stay out of your way</h2>
-                <div class="feature-grid">
-                    <article class="card">
-                        <h3>Never steals focus</h3>
-                        <p>
-                            Uses a non-focusable always-on-top utility window so your cursor stays right where you
-                            are typing in VS Code, Word, Notepad, or your browser.
-                        </p>
-                    </article>
-                    <article class="card">
-                        <h3>Appears only while typing</h3>
-                        <p>
-                            Starts hidden, surfaces smoothly when eligible typing begins, updates every 250 ms over a
-                            10-second rolling window, and vanishes after 2 seconds of inactivity.
-                        </p>
-                    </article>
-                    <article class="card">
-                        <h3>Full tray &amp; layout control</h3>
-                        <p>
-                            Drag the widget to any corner across multiple monitors and DPI scales. Track your
-                            all-time average WPM, switch between System, Dark, Light, and Liquid Glass themes, or
-                            pause/quit anytime from the system tray.
-                        </p>
-                    </article>
+                <div class="section-heading-wrap">
+                    <span class="pushpin pin-center-small" aria-hidden="true"></span>
+                    <h2 class="parchment-heading">Built to stay out of your way</h2>
+                </div>
+
+                <div class="evidence-grid-wrap">
+                    <svg class="feature-strings" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M 120 22 Q 250 58 375 24 T 625 26 T 880 22" fill="none" stroke="#b91c1c" stroke-width="2" stroke-opacity="0.72"/>
+                    </svg>
+
+                    <div class="feature-grid">
+                        <article class="evidence-card tilt-left">
+                            <span class="pushpin pin-card" aria-hidden="true"></span>
+                            <div class="card-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <h3>Never steals focus</h3>
+                            <p>
+                                Uses a non-focusable, always-on-top utility window so your cursor stays undisturbed
+                                in VS Code, Word, Notepad, or your browser.
+                            </p>
+                        </article>
+
+                        <article class="evidence-card tilt-slight-right">
+                            <span class="pushpin pin-card" aria-hidden="true"></span>
+                            <div class="card-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" stroke="currentColor" stroke-width="1.9"/>
+                                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"/>
+                                </svg>
+                            </div>
+                            <h3>Appears only while typing</h3>
+                            <p>
+                                Starts hidden, surfaces smoothly when eligible typing begins, updates over a
+                                10-second rolling window, and vanishes after 2 seconds of inactivity.
+                            </p>
+                        </article>
+
+                        <article class="evidence-card tilt-slight-left">
+                            <span class="pushpin pin-card" aria-hidden="true"></span>
+                            <div class="card-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                                    <circle cx="9" cy="7" r="2.2" fill="currentColor"/>
+                                    <circle cx="15" cy="12" r="2.2" fill="currentColor"/>
+                                    <circle cx="10" cy="17" r="2.2" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <h3>Full tray &amp; layout control</h3>
+                            <p>
+                                Drag anywhere across multi-monitor DPI screens, switch themes (System, Dark, Light,
+                                Liquid Glass, and Case File), or pause and quit from the tray.
+                            </p>
+                        </article>
+
+                        <article class="evidence-card tilt-right">
+                            <span class="pushpin pin-card" aria-hidden="true"></span>
+                            <div class="card-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M5 19V11m5 8V7m5 12v-5m5 5V4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h3>Track your progress</h3>
+                            <p>
+                                View live rolling WPM alongside your persistent all-time average WPM, key counts,
+                                and session duration stored locally on disk.
+                            </p>
+                        </article>
+                    </div>
                 </div>
             </div>
         </section>
 
         <section id="privacy" class="section section-alt">
-            <div class="container">
-                <h2>Privacy-first by architecture</h2>
-                <p class="section-intro">
-                    Typiq estimates speed using timing and coarse key categories only. Because it never reads what
-                    you write, it deliberately avoids claiming live spelling accuracy.
-                </p>
-                <div class="privacy-grid">
-                    <div class="privacy-item">
-                        <strong>Explicit opt-in</strong>
-                        <span>Global keyboard monitoring never starts until you click Enable Monitoring on first launch.</span>
+            <div class="container privacy-layout">
+                <div class="evidence-photo-frame" aria-hidden="true">
+                    <span class="tape-strip"></span>
+                    <div class="photo-inner">
+                        <svg viewBox="0 0 64 64" fill="none" class="lock-emblem">
+                            <path d="M32 8L12 16v14c0 13.5 8.5 24.4 20 27.6C43.5 54.4 52 43.5 52 30V16L32 8z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+                            <rect x="23" y="29" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="2.4"/>
+                            <path d="M27 29v-4.5a5 5 0 0110 0V29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                            <circle cx="32" cy="36" r="2.1" fill="currentColor"/>
+                        </svg>
                     </div>
-                    <div class="privacy-item">
-                        <strong>Zero text stored</strong>
-                        <span>Characters, words, clipboard contents, and target window titles are never logged or saved.</span>
+                    <span class="photo-code">CASE #001 • LOCAL ONLY</span>
+                </div>
+
+                <div class="privacy-content">
+                    <div class="section-heading-wrap left-aligned">
+                        <span class="pushpin pin-center-small" aria-hidden="true"></span>
+                        <h2 class="parchment-heading">Privacy-first by architecture</h2>
                     </div>
-                    <div class="privacy-item">
-                        <strong>100% local metrics</strong>
-                        <span>No cloud accounts, no analytics, and no keystroke telemetry. Settings, stats, and optional GitHub update checks stay under your control.</span>
-                    </div>
-                    <div class="privacy-item">
-                        <strong>Honest OS boundaries</strong>
-                        <span>Windows UIPI security prevents standard apps from monitoring elevated Administrator windows.</span>
+
+                    <p class="section-intro">
+                        Typiq estimates speed using timing and coarse key categories only. Because it never reads what
+                        you write or inspects your documents, it deliberately avoids claiming live spelling accuracy.
+                    </p>
+
+                    <div class="privacy-grid">
+                        <div class="privacy-item">
+                            <div class="privacy-item-head">
+                                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M10 2.5L4 5v4.5c0 4.2 2.6 7.5 6 8.5 3.4-1 6-4.3 6-8.5V5l-6-2.5z" stroke="currentColor" stroke-width="1.6"/>
+                                </svg>
+                                <strong>Explicit opt-in</strong>
+                            </div>
+                            <span>Global keyboard monitoring never starts until you click Enable Monitoring on first launch.</span>
+                        </div>
+
+                        <div class="privacy-item">
+                            <div class="privacy-item-head">
+                                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M4 5h12v10H4V5zm2.5 3.5h2m3 0h2m-7 3h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                </svg>
+                                <strong>Zero text stored</strong>
+                            </div>
+                            <span>Typed characters, words, key history, clipboard contents, and window titles are never logged or saved.</span>
+                        </div>
+
+                        <div class="privacy-item">
+                            <div class="privacy-item-head">
+                                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <ellipse cx="10" cy="5.5" rx="5.5" ry="2.2" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M4.5 5.5v9c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2v-9M4.5 10c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2" stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+                                <strong>100% local metrics</strong>
+                            </div>
+                            <span>No cloud accounts, no analytics, and no keystroke telemetry. Settings, stats, and optional update checks stay under your control.</span>
+                        </div>
+
+                        <div class="privacy-item">
+                            <div class="privacy-item-head">
+                                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M3 4.2L9.5 3.3v6H3V4.2zm7.5-1L17 2.3v7h-6.5V3.2zM3 10.7h6.5v6L3 15.8v-5.1zm7.5 0H17v6.9l-6.5-.9v-6z" fill="currentColor"/>
+                                </svg>
+                                <strong>Honest OS boundaries</strong>
+                            </div>
+                            <span>Windows UIPI security prevents standard unprivileged apps from monitoring elevated Administrator windows.</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="install" class="section">
+        <section id="install" class="section board-section">
             <div class="container">
-                <h2>Installation &amp; System Requirements</h2>
                 <div class="install-grid">
-                    <div class="card">
-                        <h3>Supported Platforms</h3>
-                        <ul class="clean-list">
-                            <li>Windows 10 (64-bit)</li>
-                            <li>Windows 11 (64-bit)</li>
-                            <li>Release version: <strong>0.3.0</strong> (bundled runtime, no separate Java install needed)</li>
+                    <div class="install-card">
+                        <div class="parchment-subhead-wrap">
+                            <span class="pushpin pin-center-small" aria-hidden="true"></span>
+                            <h2 class="parchment-subheading">Installation &amp; System Requirements</h2>
+                        </div>
+                        <ul class="req-list">
+                            <li>
+                                <span class="req-icon" aria-hidden="true">&#9638;</span>
+                                <span>Windows 10 (64-bit)</span>
+                            </li>
+                            <li>
+                                <span class="req-icon" aria-hidden="true">&#9638;</span>
+                                <span>Windows 11 (64-bit)</span>
+                            </li>
+                            <li>
+                                <span class="req-icon" aria-hidden="true">&#9635;</span>
+                                <span>
+                                    Release version: <strong data-release-label="ver-strong">v0.3.0</strong>
+                                    (bundled Java runtime, no separate Java install needed; in-app updates included from v0.3.0+)
+                                </span>
+                            </li>
                         </ul>
                     </div>
-                    <div class="card">
-                        <h3>Quick Start</h3>
-                        <ol class="clean-list">
-                            <li>Download and run <code>Typiq-0.3.0.exe</code> (or extract <code>Typiq-0.3.0-windows-portable.zip</code>).</li>
-                            <li>If Windows SmartScreen appears on an unsigned build, select <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</li>
-                            <li>Launch <strong>Typiq</strong> from the Start Menu or Desktop shortcut and click <strong>Enable Monitoring</strong>.</li>
-                            <li>Type in any standard Windows application to see your live WPM widget.</li>
+
+                    <div class="install-card">
+                        <div class="parchment-subhead-wrap">
+                            <span class="pushpin pin-center-small" aria-hidden="true"></span>
+                            <h2 class="parchment-subheading">Quick Start</h2>
+                        </div>
+                        <ol class="step-list">
+                            <li>
+                                <span class="step-badge" aria-hidden="true">1</span>
+                                <span>
+                                    Download and run <code data-release-label="exe-name">Typiq-0.3.0.exe</code>
+                                    (or extract <code data-release-label="zip-name">Typiq-0.3.0-windows-portable.zip</code>).
+                                </span>
+                            </li>
+                            <li>
+                                <span class="step-badge" aria-hidden="true">2</span>
+                                <span>
+                                    If Windows SmartScreen appears on an unsigned build, select <strong>More info</strong> &rarr; <strong>Run anyway</strong>.
+                                </span>
+                            </li>
+                            <li>
+                                <span class="step-badge" aria-hidden="true">3</span>
+                                <span>
+                                    Launch <strong>Typiq</strong> from the Start Menu or Desktop shortcut and click <strong>Enable Monitoring</strong>.
+                                </span>
+                            </li>
+                            <li>
+                                <span class="step-badge" aria-hidden="true">4</span>
+                                <span>
+                                    Type in any standard Windows application to see your live WPM widget.
+                                </span>
+                            </li>
                         </ol>
                     </div>
                 </div>
@@ -184,8 +365,8 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <span>Typiq v0.3.0 &bull; Your typing. Your rhythm.</span>
-            <span>Windows 10 &amp; 11 &bull; Privacy-preserving desktop utility</span>
+            <span class="parchment-footer-tag" data-release-label="footer">Typiq v0.3.0 &bull; Your typing. Your rhythm.</span>
+            <span class="footer-meta">Windows 10 &amp; 11 &bull; Privacy-preserving desktop utility</span>
         </div>
     </footer>
 

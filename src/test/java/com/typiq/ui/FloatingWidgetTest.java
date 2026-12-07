@@ -69,6 +69,13 @@ class FloatingWidgetTest {
                 assertTrue(resumed.isTypingActive());
                 widget.updateSnapshot(resumed);
                 assertTrue(widget.isVisible());
+
+                // Live theme switching across all themes including Case File works safely
+                for (AppSettings.ThemeMode mode : AppSettings.ThemeMode.values()) {
+                    widget.updateTheme(mode);
+                }
+                assertTrue(widget.isVisible());
+                assertFalse(widget.getFocusableWindowState());
             });
         } finally {
             if (widgetHolder[0] != null) {
